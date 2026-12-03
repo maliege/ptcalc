@@ -11,6 +11,8 @@ Work in progress lives on the `dev` branch; `main` is what runs on https://ptcal
 
 ## [1.3.0] - 2026-12-03
 
+Zenodo: [10.5281/zenodo.24784881](https://doi.org/10.5281/zenodo.24784881)
+
 ### Added
 
 - Alcohol dilution: warning when the strength–temperature combination is outside the liquid region of the

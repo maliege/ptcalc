@@ -39,6 +39,9 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.24558765
     description: "Version 1.2.0"
+  - type: doi
+    value: 10.5281/zenodo.24784881
+    description: "Version 1.3.0"
 date-released: 2026-12-03
 keywords:
   - dissolution kinetics

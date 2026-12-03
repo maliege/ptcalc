@@ -200,9 +200,9 @@
   <data name="-- Seçin --" xml:space="preserve"><value>-- Select --</value></data>
   <data name="Örnek" xml:space="preserve"><value>Sample</value></data>
   <data name="Çalışmayı sakla" xml:space="preserve"><value>Save your work</value></data>
-  <data name="Veri, ayarlar ve grup stilleri tek .json dosyasında" xml:space="preserve"><value>Data, settings and group styles in a single .json file</value></data>
+  <data name="Veri, ayarlar ve grup stilleri tek .ptcalc dosyasında" xml:space="preserve"><value>Data, settings and group styles in a single .ptcalc file</value></data>
   <data name="Dosyaya kaydet" xml:space="preserve"><value>Save to file</value></data>
-  <data name="Daha önce kaydedilmiş .json dosyasını yükle" xml:space="preserve"><value>Load a previously saved .json file</value></data>
+  <data name="Daha önce kaydedilmiş .ptcalc (ya da eski .json) dosyasını yükle" xml:space="preserve"><value>Load a previously saved .ptcalc (or older .json) file</value></data>
   <data name="Dosyadan aç" xml:space="preserve"><value>Open from file</value></data>
   <data name="bu tarayıcıdaki kopyayı sil" xml:space="preserve"><value>delete the copy in this browser</value></data>
   <data name="Başlık" xml:space="preserve"><value>Title</value></data>
@@ -255,7 +255,7 @@
   <data name="{0} indirildi." xml:space="preserve"><value>{0} downloaded.</value></data>
   <data name="Dosya oluşturulamadı: {0}" xml:space="preserve"><value>File could not be created: {0}</value></data>
   <data name="Dosya çok büyük (en fazla 2 MB)." xml:space="preserve"><value>File too large (2 MB maximum).</value></data>
-  <data name="Dosya okunamadı: bu bir maege.tr diyagram dosyası değil." xml:space="preserve"><value>File could not be read: this is not a maege.tr diagram file.</value></data>
+  <data name="Dosya okunamadı: bu bir PTCalc üçgen faz diyagramı dosyası değil." xml:space="preserve"><value>File could not be read: this is not a PTCalc phase diagram file.</value></data>
   <data name="{0} yüklendi ({1} satır)." xml:space="preserve"><value>{0} loaded ({1} rows).</value></data>
   <data name="SVG bulunamadı." xml:space="preserve"><value>SVG not found.</value></data>
   <data name="SVG oluşturulamadı: {0}" xml:space="preserve"><value>SVG could not be created: {0}</value></data>
@@ -556,4 +556,16 @@
   <data name="Saf su" xml:space="preserve"><value>Purified water</value></data>
   <data name="PTCalc {0} · commit {1}" xml:space="preserve"><value>PTCalc {0} · commit {1}</value></data>
   <data name="PTCalc {0} · commit bilinmiyor" xml:space="preserve"><value>PTCalc {0} · commit unknown</value></data>
+  <!-- çalışma dosyası (.ptcalc) ve "Dosya aç" sayfası -->
+  <data name="PTCalc uygulama olarak kuruluysa .ptcalc dosyası çift tıklanarak açılır." xml:space="preserve"><value>If PTCalc is installed as an app, a .ptcalc file opens with a double-click.</value></data>
+  <data name="Nasıl?" xml:space="preserve"><value>How?</value></data>
+  <data name="Dosya aç" xml:space="preserve"><value>Open file</value></data>
+  <data name="Çalışma dosyası seç" xml:space="preserve"><value>Choose a work file</value></data>
+  <data name="{0} açılıyor…" xml:space="preserve"><value>Opening {0}…</value></data>
+  <data name="{0} okunamadı: bu bir PTCalc çalışma dosyası değil." xml:space="preserve"><value>{0} could not be read: this is not a PTCalc work file.</value></data>
+  <data name="{0} açılamadı: dosya PTCalc'ın bu sürümünün tanımadığı bir araca ait ({1})." xml:space="preserve"><value>{0} could not be opened: the file belongs to a tool this version of PTCalc does not know ({1}).</value></data>
+  <data name="Dosya okunamadı: {0}" xml:space="preserve"><value>File could not be read: {0}</value></data>
+  <data name="PTCalc bu cihazda uygulama olarak çalışıyor; .ptcalc dosyaları çift tıklanarak açılabilir." xml:space="preserve"><value>PTCalc is running as an installed app on this device; .ptcalc files can be opened with a double-click.</value></data>
+  <data name="Bu tarayıcı çift tıklamayla açmayı destekliyor; önce PTCalc'ı uygulama olarak kurun." xml:space="preserve"><value>This browser supports opening by double-click; install PTCalc as an app first.</value></data>
+  <data name="Bu tarayıcı çift tıklamayla açmayı desteklemiyor; dosyayı bu sayfadaki düğmeyle ya da aracın &quot;Dosyadan aç&quot; düğmesiyle açın." xml:space="preserve"><value>This browser does not support opening by double-click; open the file with the button on this page or with the tool's "Open from file" button.</value></data>
 </root>

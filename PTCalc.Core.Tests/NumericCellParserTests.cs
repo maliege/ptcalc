@@ -151,6 +151,47 @@ public class NumericCellParserTests
         finally { CultureInfo.CurrentCulture = eski; }
     }
 
+    // ---- Belirsiz gruplama (URS-ALC-INP-02) ----
+
+    [Theory]
+    [InlineData("1,000")]
+    [InlineData("1.000")]
+    [InlineData("12,345")]
+    [InlineData("998.201")]
+    [InlineData(" 70.000 ")]
+    [InlineData("-1,000")]
+    public void TekAyiriciVeTamUcRakam_Belirsizdir(string girdi)
+    {
+        HerKulturde(() => Assert.True(NumericCellParser.IsAmbiguousGrouping(girdi)));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("1000")]
+    [InlineData("1,00")]
+    [InlineData("1,0000")]
+    [InlineData("0,125")]
+    [InlineData("0.885")]
+    [InlineData("1234,567")]
+    [InlineData("1.234,5")]
+    [InlineData("1.234.567")]
+    [InlineData(",000")]
+    [InlineData("1,0a0")]
+    [InlineData("abc")]
+    public void DigerGirdiler_BelirsizDegildir(string? girdi)
+    {
+        HerKulturde(() => Assert.False(NumericCellParser.IsAmbiguousGrouping(girdi)));
+    }
+
+    [Fact]
+    public void BelirsizGirdi_YineOndalikOkunur()
+    {
+        // Denetim okuma kuralını değiştirmez: "1,000" ve "1.000" 1'dir.
+        Bekle("1,000", 1.0);
+        Bekle("1.000", 1.0);
+    }
+
     // ---- Hücre tipleri ----
 
     [Fact]

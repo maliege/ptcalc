@@ -9,6 +9,12 @@ Work in progress lives on the `dev` branch; `main` is what runs on https://ptcal
 
 ## [Unreleased]
 
+### Added
+
+- Alcohol dilution: an entry with a single separator followed by exactly three digits ("1,000" or "1.000") is
+  still read as a decimal number (1), but the page now states how it was read and how to write a thousand
+  (URS-ALC-INP-02). `NumericCellParser.IsAmbiguousGrouping` in `PTCalc.Core`.
+
 ## [1.2.0] - 2026-11-26
 
 Zenodo: [10.5281/zenodo.24558765](https://doi.org/10.5281/zenodo.24558765)

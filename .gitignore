@@ -373,3 +373,7 @@ FodyWeavers.xsd
 /PTCalc/App_Data/
 /PTCalc/logs/
 publish/
+
+# OIML R 22 tabloları (OIML yayını; depoda dağıtılmaz). Kaynak: https://www.oiml.org/en/files/pdf_r/r022-e75.pdf
+# tools/make_oiml_reference.py ve tablo denetimleri için yerelde tutulur.
+/docs/r022-e75.pdf

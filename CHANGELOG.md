@@ -11,6 +11,10 @@ Work in progress lives on the `dev` branch; `main` is what runs on https://ptcal
 
 ### Added
 
+- Alcohol dilution: warning when the strength–temperature combination is outside the liquid region of the
+  OIML R 22 tables (a low-strength mixture below 0 °C may be frozen). The limit is the lowest strength printed
+  in Tables I and II for each whole degree from −20 to −1 °C (`OimlLiquidRange` in `PTCalc.Core`); between whole
+  degrees the colder column applies. The calculation is not blocked (URS-ALC-INP-10).
 - Alcohol dilution: the software version and the short commit ID are shown under the inputs, so a result can be
   traced to a release (URS-ALC-OUT-04). `BuildInfo` in `PTCalc.Core` reads both from the assembly.
 - Alcohol dilution: printable calculation record. "Print" on a result opens the browser print dialog with a

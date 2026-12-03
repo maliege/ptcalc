@@ -428,6 +428,7 @@
                 ? PTCalc.Core.Alcoholometry.AlcoholDilution.ByVolume(amount, target, stock, t)
                 : PTCalc.Core.Alcoholometry.AlcoholDilution.ByMass(amount, target, stock, t);
             _recipe = r;
+            WarnIfFrozen(_recipeBasis, target, t);
 
             Choice(L["Derece türü"], vol ? L["Hacimce (%v/v, 20 °C) — miktar mL"] : L["Kütlece (%w/w) — miktar g"]);
             var results = new List<ResultLine>
@@ -454,6 +455,7 @@
             double w = _densityBasis == StrengthBasis.Volume ? OimlAlcoholometry.VolumeToMassPercent(strength) : strength;
             var d = new StrengthPoint(t, OimlAlcoholometry.DensityFromMassPercent(w, t), w, OimlAlcoholometry.MassToVolumePercent(w));
             _densityResult = d;
+            WarnIfFrozen(_densityBasis, strength, t);
 
             Choice(L["Derece türü"], _densityBasis == StrengthBasis.Volume ? L["Hacimce (%v/v, 20 °C)"] : L["Kütlece (%w/w)"]);
             Record(L["Dereceden yoğunluk"], new List<ResultLine>
@@ -476,6 +478,7 @@
             double w = OimlAlcoholometry.MassPercentFromDensity(rho, t);
             var s = new StrengthPoint(t, rho, w, OimlAlcoholometry.MassToVolumePercent(w));
             _strengthResult = s;
+            WarnIfFrozen(StrengthBasis.Mass, w, t);
 
             Choice(L["Birim"], _densityUnit == DensityUnit.GramPerMl ? "g/mL" : "kg/m³");
             Record(L["Yoğunluktan derece"], new List<ResultLine>
@@ -508,6 +511,18 @@
             return v;
         }
         throw new ArgumentException(L["\"{0}\" alanına bir sayı girin.", field]);
+    }
+
+    // Donma bölgesi (URS-ALC-INP-10): derece, o sıcaklıkta OIML Tablo I/II'de değer verilen en düşük dereceden
+    // küçükse denklem yine sayı verir ama karışım sıvı olmayabilir. Hesap engellenmez, uyarı gösterilir.
+    private void WarnIfFrozen(StrengthBasis basis, double percent, double temperature)
+    {
+        if (!OimlLiquidRange.IsOutside(basis, percent, temperature)) return;
+
+        string unit = basis == StrengthBasis.Volume ? "v/v" : "w/w";
+        double lowest = OimlLiquidRange.LowestTabulatedPercent(basis, temperature);
+        _notes.Add(L["{0} alkol {1} °C'de OIML R 22 tablolarının sıvı bölgesinin dışındadır: tablolar bu sıcaklıkta {2} ve üzeri için değer verir. Karışım donmuş olabilir; sonuç sıvı bir karışıma karşılık gelmeyebilir.",
+            Pct(percent, unit), F(temperature, "0.#"), Pct(lowest, unit)]);
     }
 
     // Seçim kutusundan gelen girdi: kayıtta girilen ve okunan aynıdır.

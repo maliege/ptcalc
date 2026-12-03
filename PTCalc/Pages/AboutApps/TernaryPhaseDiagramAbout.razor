@@ -266,8 +266,10 @@ else
                 birlikte saklanır, SVG dosyası da ekrandaki gibi iner. Bu yüzden kısmi üçgen diyagram olarak
                 yayında kullanılabilir.</li>
             <li><strong>Kaydetme.</strong> Çalışma bu tarayıcıda otomatik saklanır; "Dosyaya kaydet" veri, ayar
-                ve stilleri tek .json dosyasına yazar, "Dosyadan aç" geri yükler. "SVG indir" diyagramı
-                vektör olarak verir; yayın kalitesinde ölçeklenir.</li>
+                ve stilleri tek <code>.ptcalc</code> dosyasına yazar, "Dosyadan aç" geri yükler (eski .json dosyaları da açılır).
+                PTCalc masaüstü Chrome ya da Edge'de uygulama olarak kuruluysa .ptcalc dosyası çift tıklanarak
+                doğrudan bu araçta açılır; diğer tarayıcılarda ve mobilde dosya seçici kullanılır
+                (<a href="/open-file">ayrıntı</a>). "SVG indir" diyagramı vektör olarak verir; yayın kalitesinde ölçeklenir.</li>
         </ol>
         <p>
             <strong>Alan birimi.</strong> Alan, kenarı 100 birim olan üçgende hesaplanır. Üçgenin tümü
@@ -335,7 +337,7 @@ else
             <li><strong>Kapatma:</strong> üç seçenek; kapatma noktalarının ölçüm noktalarıyla çakışması ayıklanır.</li>
             <li><strong>Yumuşatma:</strong> merkezcil Catmull-Rom → kübik Bezier; gerilim %0–100; eğri, noktaların
                 dışbükey bölgesine kırpılarak üçgen içinde tutulur. Alan/merkez yumuşatılmış çerçeveden.</li>
-            <li><strong>Saklama:</strong> localStorage otomatik kayıt, .json dosyası, SVG dışa aktarım.</li>
+            <li><strong>Saklama:</strong> localStorage otomatik kayıt, .ptcalc çalışma dosyası (JSON), SVG dışa aktarım.</li>
             <li><strong>Toplam denetimi:</strong> yağ + sürfaktan + su, 100 ± 0,5 dışındaysa satır uyarı
                 listesine girer; hesap engellenmez.</li>
             <li><strong>Doğrulama:</strong> belge kaydet/aç gidiş-dönüşü, toplam denetimi ve yumuşatma (eğri her

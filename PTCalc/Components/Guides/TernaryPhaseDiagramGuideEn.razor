@@ -271,7 +271,10 @@
                 visible region is saved with the work, and the SVG file is downloaded as shown on screen, so it
                 can be used as a partial ternary diagram in a publication.</li>
             <li><strong>Saving.</strong> The work is stored automatically in this browser; "Save to file" writes the
-                data, settings and styles to a single .json file, and "Open from file" restores them. "Download
+                data, settings and styles to a single <code>.ptcalc</code> file, and "Open from file" restores them (older .json
+                files still open). If PTCalc is installed as an app in desktop Chrome or Edge, a .ptcalc file opens
+                directly in this tool with a double-click; in other browsers and on mobile, use the file picker
+                (<a href="/open-file">details</a>). "Download
                 SVG" exports the diagram as a vector graphic that scales to publication quality.</li>
         </ol>
         <p>
@@ -347,7 +350,7 @@
             <li><strong>Smoothing:</strong> centripetal Catmull-Rom → cubic Bezier; tension 0–100 %; the curve is
                 clipped to the convex region of the points and so kept inside the triangle. Area/centroid from the
                 smoothed outline.</li>
-            <li><strong>Storage:</strong> automatic saving in localStorage, .json file, SVG export.</li>
+            <li><strong>Storage:</strong> automatic saving in localStorage, .ptcalc work file (JSON), SVG export.</li>
             <li><strong>Total check:</strong> if oil + surfactant + water lies outside 100 ± 0.5, the row enters the
                 warning list; the calculation is not blocked.</li>
             <li><strong>Verification:</strong> unit tests for the document save/open round trip, the total check and

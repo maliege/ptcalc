@@ -1,0 +1,196 @@
+@page "/open-file"
+<SiteTitle Text="Dosya aç" />
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.Extensions.Localization
+@using Microsoft.JSInterop
+@using PTCalc.Components.UI
+@using PTCalc.Core.Models
+@using PTCalc.Localization
+@using PTCalc.Services
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@inject PendingWorkFile PendingFile
+@inject IStringLocalizer<SharedResource> L
+@implements IDisposable
+
+@* Kurulu uygulamada çift tıklanan .ptcalc dosyası buraya gelir (manifest file_handlers → launchQueue,
+   bkz. wwwroot/js/pwa.js). Dosya okunur, "app" alanından aracı bulunur ve o araca gidilir. Aynı sayfa
+   dosya seçiciyle de çalışır; doğrudan açıldığında "kur ve çift tıkla" açıklamasını gösterir. *@
+<section class="container p-4" id="open-file" style="max-width: 820px;">
+
+    <h1>@L["Dosya aç"]</h1>
+
+    @if (!string.IsNullOrEmpty(busyName))
+    {
+        <div class="alert alert-info d-flex align-items-center gap-2" role="status">
+            <div class="spinner-border spinner-border-sm"></div>
+            <span>@L["{0} açılıyor…", busyName]</span>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger" role="alert"><i class="bi bi-x-circle-fill me-1"></i>@error</div>
+    }
+
+    <label class="btn btn-primary mb-3">
+        <i class="bi bi-folder2-open me-1"></i> @L["Çalışma dosyası seç"]
+        <InputFile OnChange="OnPickedAsync" accept="@FileAccept" class="d-none" />
+    </label>
+
+    @if (capability is { } c)
+    {
+        <p class="text-muted">
+            <i class="bi @(c.Installed ? "bi-check-circle" : "bi-info-circle") me-1"></i>
+            @(c.Installed
+                ? L["PTCalc bu cihazda uygulama olarak çalışıyor; .ptcalc dosyaları çift tıklanarak açılabilir."]
+                : c.Supported
+                    ? L["Bu tarayıcı çift tıklamayla açmayı destekliyor; önce PTCalc'ı uygulama olarak kurun."]
+                    : L["Bu tarayıcı çift tıklamayla açmayı desteklemiyor; dosyayı bu sayfadaki düğmeyle ya da aracın \"Dosyadan aç\" düğmesiyle açın."])
+        </p>
+    }
+
+    @if (Lang.IsEn)
+    {
+        <h2 class="h5 mt-4">Opening a work file with a double-click</h2>
+        <p>
+            Tools that save your work download a <code>.ptcalc</code> file (today: the phase diagram tool). The file is
+            plain JSON; its <code>app</code> field says which tool it belongs to. Once PTCalc is installed as an app,
+            the operating system opens such a file in PTCalc, in the right tool, with the data loaded.
+        </p>
+        <ol>
+            <li>Open this site in Chrome or Edge on a desktop computer (Windows, macOS, Linux, ChromeOS).</li>
+            <li>Install it: the install icon at the right end of the address bar, or the browser menu
+                (Chrome: "Cast, save and share" → "Install page as app"; Edge: "Apps" → "Install this site as an app").</li>
+            <li>Double-click a <code>.ptcalc</code> file. The first time, the browser asks whether PTCalc may open
+                this file type; choose "Allow" (and "Remember my choice" if you wish).</li>
+        </ol>
+        <h2 class="h5 mt-4">Limits</h2>
+        <ul>
+            <li>Double-click opening works only in desktop Chromium-based browsers and only while the app is
+                installed. Firefox, Safari and mobile browsers do not support it; there, open the file with the
+                button above or with the tool's "Open from file" button.</li>
+            <li>ptcalc.net (English) and ptcalc.tr (Turkish) are separate installations. If both are installed, the
+                operating system asks which one opens the file ("Open with").</li>
+            <li>Older <code>.json</code> work files are not associated with PTCalc (the extension is generic), but
+                the file pickers still open them.</li>
+            <li>The file is read in your browser and sent to the server only for the calculation; it is not stored
+                there.</li>
+        </ul>
+    }
+    else
+    {
+        <h2 class="h5 mt-4">Çalışma dosyasını çift tıklayarak açma</h2>
+        <p>
+            Çalışmayı kaydeden araçlar <code>.ptcalc</code> uzantılı dosya indirir (bugün: üçgen faz diyagramı). Dosyanın
+            içeriği düz JSON'dur; <code>app</code> alanı hangi araca ait olduğunu söyler. PTCalc uygulama olarak
+            kurulduktan sonra işletim sistemi bu dosyayı PTCalc'ta, ilgili araçta, verisi yüklenmiş olarak açar.
+        </p>
+        <ol>
+            <li>Bu siteyi masaüstü bilgisayarda (Windows, macOS, Linux, ChromeOS) Chrome ya da Edge ile açın.</li>
+            <li>Kurun: adres çubuğunun sağ ucundaki kurulum simgesi ya da tarayıcı menüsü
+                (Chrome: "Yayınla, kaydet ve paylaş" → "Sayfayı uygulama olarak yükle"; Edge: "Uygulamalar" → "Bu siteyi uygulama olarak yükle").</li>
+            <li>Bir <code>.ptcalc</code> dosyasına çift tıklayın. İlk seferde tarayıcı PTCalc'ın bu dosya türünü
+                açmasına izin verip vermediğinizi sorar; "İzin ver"i (isterseniz "Seçimimi hatırla"yı) seçin.</li>
+        </ol>
+        <h2 class="h5 mt-4">Sınırlar</h2>
+        <ul>
+            <li>Çift tıklamayla açma yalnız masaüstü Chromium tabanlı tarayıcılarda ve uygulama kuruluyken çalışır.
+                Firefox, Safari ve mobil tarayıcılar desteklemez; onlarda dosyayı yukarıdaki düğmeyle ya da aracın
+                "Dosyadan aç" düğmesiyle açın.</li>
+            <li>ptcalc.tr (Türkçe) ve ptcalc.net (İngilizce) ayrı kurulumlardır. İkisi de kuruluysa işletim sistemi
+                dosyayı hangisinin açacağını sorar ("Birlikte aç").</li>
+            <li>Eski <code>.json</code> çalışma dosyaları PTCalc ile ilişkilendirilmez (uzantı geneldir), ama dosya
+                seçiciler onları açmaya devam eder.</li>
+            <li>Dosya tarayıcınızda okunur, sunucuya yalnız hesap için gönderilir; orada saklanmaz.</li>
+        </ul>
+    }
+</section>
+
+@code {
+    private const string FileAccept = WorkFile.Extension + ",.json,application/json";
+
+    private sealed record Capability(bool Supported, bool Installed);
+
+    private DotNetObjectReference<OpenFile>? selfRef;
+    private Capability? capability;
+    private string? busyName;
+    private string? error;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            selfRef = DotNetObjectReference.Create(this);
+            capability = await JS.InvokeAsync<Capability>("ptcalcFiles.listen", selfRef);
+            StateHasChanged();
+        }
+        catch (JSException) { }
+    }
+
+    /// <summary>pwa.js: işletim sistemi bu uygulamayı bir dosyayla başlattı.</summary>
+    [JSInvokable]
+    public async Task OnLaunchFile(string name, long size)
+    {
+        Begin(name);
+        try
+        {
+            if (size > WorkFile.MaxBytes) { Fail(L["Dosya çok büyük (en fazla 2 MB)."]); return; }
+            var reference = await JS.InvokeAsync<IJSStreamReference>("ptcalcFiles.read");
+            await using (reference)
+            {
+                await using var stream = await reference.OpenReadStreamAsync(WorkFile.MaxBytes);
+                using var reader = new StreamReader(stream);
+                Route(name, await reader.ReadToEndAsync());
+            }
+        }
+        catch (Exception ex) when (ex is JSException or IOException or InvalidOperationException)
+        {
+            Fail(L["Dosya okunamadı: {0}", ex.Message]);
+        }
+    }
+
+    private async Task OnPickedAsync(InputFileChangeEventArgs e)
+    {
+        Begin(e.File.Name);
+        try
+        {
+            if (e.File.Size > WorkFile.MaxBytes) { Fail(L["Dosya çok büyük (en fazla 2 MB)."]); return; }
+            using var reader = new StreamReader(e.File.OpenReadStream(WorkFile.MaxBytes));
+            Route(e.File.Name, await reader.ReadToEndAsync());
+        }
+        catch (IOException ex) { Fail(L["Dosya okunamadı: {0}", ex.Message]); }
+    }
+
+    /// <summary>Dosyanın aracını bulur, dosyayı devre ömürlü servise bırakır ve araca gider.</summary>
+    private void Route(string name, string json)
+    {
+        var app = WorkFile.IdentifyApp(json);
+        if (app is null) { Fail(L["{0} okunamadı: bu bir PTCalc çalışma dosyası değil.", name]); return; }
+        var route = WorkFile.RouteFor(app);
+        if (route is null) { Fail(L["{0} açılamadı: dosya PTCalc'ın bu sürümünün tanımadığı bir araca ait ({1}).", name, app]); return; }
+
+        PendingFile.Set(app, name, json);
+        Nav.NavigateTo(route);
+    }
+
+    private void Begin(string name)
+    {
+        error = null;
+        busyName = name;
+        StateHasChanged();
+    }
+
+    private void Fail(string message)
+    {
+        busyName = null;
+        error = message;
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        _ = JS.InvokeVoidAsync("ptcalcFiles.unlisten").AsTask().ContinueWith(_ => { }, TaskScheduler.Default);
+        selfRef?.Dispose();
+    }
+}

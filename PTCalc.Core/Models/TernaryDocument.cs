@@ -7,12 +7,18 @@ namespace PTCalc.Core.Models;
 /// <summary>
 /// Üçgen faz diyagramı sayfasının kaydedilebilir "belgesi": veri satırları, diyagram/grafik
 /// ayarları ve grup başına stil. Aynı JSON hem tarayıcının localStorage'ında (otomatik
-/// kayıt) hem de kullanıcının indirdiği .json dosyasında kullanılır; ileride sunucuya
-/// kaydetme eklenirse yine bu biçim taşınır.
+/// kayıt) hem de kullanıcının indirdiği .ptcalc çalışma dosyasında (bkz. <see cref="WorkFile"/>)
+/// kullanılır; ileride sunucuya kaydetme eklenirse yine bu biçim taşınır.
 /// </summary>
 public sealed class TernaryDocument
 {
     public const int CurrentVersion = 1;
+
+    /// <summary>
+    /// Dosyanın ait olduğu araç (<see cref="WorkFile.TernaryApp"/>). Alanı olmayan eski .json kayıtları bu
+    /// araca aittir; başka bir aracın dosyası <see cref="FromJson"/> tarafından reddedilir.
+    /// </summary>
+    public string App { get; set; } = WorkFile.TernaryApp;
 
     public int Version { get; set; } = CurrentVersion;
     public DateTimeOffset SavedAt { get; set; } = DateTimeOffset.UtcNow;
@@ -43,6 +49,9 @@ public sealed class TernaryDocument
         {
             var doc = JsonSerializer.Deserialize<TernaryDocument>(json, JsonOpts);
             if (doc is null || doc.Version < 1 || doc.Version > CurrentVersion) return null;
+            if (string.IsNullOrWhiteSpace(doc.App)) doc.App = WorkFile.TernaryApp;
+            else if (!doc.App.Trim().Equals(WorkFile.TernaryApp, StringComparison.OrdinalIgnoreCase)) return null;
+            else doc.App = WorkFile.TernaryApp;
             doc.Styles = new Dictionary<string, GroupStyle>(doc.Styles, StringComparer.OrdinalIgnoreCase);
             doc.Rows = doc.Rows.Select(NormalizeRow).Where(r => r.Any(c => c is not null)).ToList();
             return doc;

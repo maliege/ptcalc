@@ -9,6 +9,16 @@ Work in progress lives on the `dev` branch; `main` is what runs on https://ptcal
 
 ## [Unreleased]
 
+### Added
+
+- **Work files open with a double-click (`.ptcalc`).** The phase diagram tool now saves its work file with the
+  PTCalc-specific extension `.ptcalc` (content is still JSON, with a new `app` field naming the tool). The web app
+  manifest registers the extension (`file_handlers`), so an installed PTCalc opens a double-clicked file in the
+  right tool with the data loaded, through the new "Open file" page (`/open-file`), which also explains the
+  steps. This works in desktop Chromium browsers (Chrome, Edge) with the site installed as an app; in Firefox,
+  Safari and on mobile the file pickers remain the way to open a file. ptcalc.net and ptcalc.tr are separate
+  installations. Older `.json` work files still open from the file pickers ([#21](https://github.com/maliege/ptcalc/issues/21)).
+
 ## [1.2.0] - 2026-11-26
 
 Zenodo: [10.5281/zenodo.24558765](https://doi.org/10.5281/zenodo.24558765)

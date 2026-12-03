@@ -77,7 +77,7 @@ bağlantıları güncellenir.
 ## Durum, kararlar ve yol haritası (2026-11-13)
 
 **Durum**
-- Sürüm 1.2.0 (2026-11-26; sürüm DOI 10.5281/zenodo.24558765, concept DOI 10.5281/zenodo.22894811), site canlı;
+- Sürüm 1.3.0 (2026-12-03; sürüm DOI 10.5281/zenodo.24784881, concept DOI 10.5281/zenodo.22894811), site canlı;
   `[Unreleased]` boş. İş takibi GitHub Issues'ta, değişiklikler `dev`'e PR ile (ilk PR'lar #18, #19); `dev`'e giden
   PR'da `Closes #N` issue'yu kendiliğinden kapatmaz, elle kapatılır.
 - **JOSS reddedildi** (openjournals/joss-reviews#11434, 2026-11-10, track AEiC): depo 6 aydan kısa süredir açık

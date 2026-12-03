@@ -4,6 +4,7 @@
 @using PTCalc.Core.Alcoholometry
 @using PTCalc.Core.Helpers
 @inject IStringLocalizer<SharedResource> L
+@inject IJSRuntime JS
 
 @* Su–etanol karışımları: seyreltme tarifi, dereceden yoğunluk, yoğunluktan derece. Hesap OIML R 22 formülüyle
    PTCalc.Core/Core/Alcoholometry içinde; sayfa yalnız girdi okur ve sonucu biçimler. Ayrıntılı rehber
@@ -128,6 +129,7 @@
                         <div class="alert alert-warning py-2 small mt-3 mb-0" data-alc-note><i class="bi bi-exclamation-triangle me-1"></i>@note</div>
                     }
                 </div>
+                <div class="card-footer small text-muted py-1" data-alc-version>@SoftwareLine</div>
             </div>
 
             @if (_tab == Tab.Recipe && _recipe is not null)
@@ -136,8 +138,9 @@
                 bool vol = r.Basis == StrengthBasis.Volume;
                 string basis = vol ? "v/v" : "w/w";
                 <div class="card shadow-sm mb-4">
-                    <div class="card-header bg-info text-white">
+                    <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
                         <h6 class="mb-0"><i class="bi bi-clipboard-check me-2"></i>@L["Tarif"]</h6>
+                        <button type="button" class="btn btn-sm btn-light" @onclick="PrintRecord"><i class="bi bi-printer me-1"></i>@L["Yazdır"]</button>
                     </div>
                     <div class="card-body">
                         <p class="fw-semibold mb-2">
@@ -185,8 +188,9 @@
             {
                 var d = _densityResult.Value;
                 <div class="card shadow-sm mb-4">
-                    <div class="card-header bg-info text-white">
+                    <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
                         <h6 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>@L["Sonuç"]</h6>
+                        <button type="button" class="btn btn-sm btn-light" @onclick="PrintRecord"><i class="bi bi-printer me-1"></i>@L["Yazdır"]</button>
                     </div>
                     <div class="card-body">
                         <table class="table table-sm table-bordered small mb-0">
@@ -204,8 +208,9 @@
             {
                 var s = _strengthResult.Value;
                 <div class="card shadow-sm mb-4">
-                    <div class="card-header bg-info text-white">
+                    <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
                         <h6 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>@L["Sonuç"]</h6>
+                        <button type="button" class="btn btn-sm btn-light" @onclick="PrintRecord"><i class="bi bi-printer me-1"></i>@L["Yazdır"]</button>
                     </div>
                     <div class="card-body">
                         <table class="table table-sm table-bordered small mb-0">
@@ -223,9 +228,94 @@
             <AlcoholDilutionGuide />
         </div>
     </div>
+
+    @* Yazdırma görünümü (URS-ALC-OUT-03): ekranda gizlidir, yazdırırken sayfada yalnız bu kayıt görünür. *@
+    @if (_record is not null)
+    {
+        var rec = _record;
+        <div class="alc-record" data-alc-record>
+            <h1>PTCalc · @L["Alkol seyreltme hesap kaydı"]</h1>
+            <table class="alc-record-meta">
+                <tbody>
+                    <tr><th>@L["Hesap"]</th><td>@rec.Title</td></tr>
+                    <tr><th>@L["Hesap tarihi ve saati"]</th><td>@Stamp(rec.ComputedAt)</td></tr>
+                    <tr><th>@L["Yazılım"]</th><td>@SoftwareLine</td></tr>
+                    <tr><th>@L["Yöntem"]</th><td>OIML R 22 (1975), <em>International Alcoholometric Tables</em>; @L["su–etanol yoğunluk denklemi, −20 ile 40 °C"]</td></tr>
+                </tbody>
+            </table>
+
+            <h2>@L["Girdiler"]</h2>
+            <table class="alc-record-grid">
+                <thead><tr><th>@L["Girdi alanı"]</th><th>@L["Girilen"]</th><th>@L["Okunan değer"]</th></tr></thead>
+                <tbody>
+                    @foreach (var i in rec.Inputs)
+                    {
+                        <tr><td>@i.Field</td><td>@i.Entered</td><td>@i.Read</td></tr>
+                    }
+                </tbody>
+            </table>
+
+            <h2>@L["Sonuçlar"]</h2>
+            <table class="alc-record-grid">
+                <tbody>
+                    @foreach (var r in rec.Results)
+                    {
+                        <tr><td>@r.Label</td><td>@r.Value</td></tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (rec.Notes.Count > 0)
+            {
+                <h2>@L["Uyarılar"]</h2>
+                <ul>
+                    @foreach (var n in rec.Notes)
+                    {
+                        <li>@n</li>
+                    }
+                </ul>
+            }
+
+            <table class="alc-record-sign">
+                <thead><tr><th></th><th>@L["Hesaplayan"]</th><th>@L["Kontrol eden"]</th></tr></thead>
+                <tbody>
+                    <tr><th>@L["Ad Soyad"]</th><td></td><td></td></tr>
+                    <tr><th>@L["İmza"]</th><td></td><td></td></tr>
+                    <tr><th>@L["Tarih"]</th><td></td><td></td></tr>
+                </tbody>
+            </table>
+        </div>
+    }
 </section>
 
 <style>
+    .alc-record { display: none; }
+
+    @@media print {
+        /* Kaydın kendisi, içi ve ataları dışındaki her şey gizlenir; sayfa düzeninden bağımsızdır. */
+        body:has(.alc-record) *:not(:has(.alc-record)):not(.alc-record):not(.alc-record *) { display: none !important; }
+        html, body { background: #fff !important; }
+        body:has(.alc-record) * { margin-left: 0 !important; padding-left: 0 !important; margin-right: 0 !important; padding-right: 0 !important; border: 0 !important; box-shadow: none !important; }
+        .alc-record { display: block; color: #000; font-size: 10.5pt; line-height: 1.35; }
+        .alc-record h1 { font-size: 15pt; margin: 0 0 8pt; }
+        .alc-record h2 { font-size: 11.5pt; margin: 12pt 0 4pt; }
+        .alc-record table { width: 100%; border-collapse: collapse; }
+        .alc-record th, .alc-record td { border: 0.5pt solid #000; padding: 3pt 5pt !important; text-align: left; vertical-align: top; }
+        .alc-record-meta th { width: 30%; font-weight: 600; }
+        .alc-record-grid td:first-child { width: 45%; }
+        .alc-record ul { margin: 0; padding-left: 14pt !important; }
+        .alc-record-sign { margin-top: 18pt; break-inside: avoid; }
+        .alc-record-sign th:first-child { width: 20%; }
+        .alc-record-sign td { height: 26pt; }
+    }
+
+    @@page {
+        size: A4;
+        margin: 18mm 16mm 20mm;
+        @@bottom-left { content: "@PageFooter"; font-size: 8pt; }
+        @@bottom-right { content: "@L["Sayfa"] " counter(page) " / " counter(pages); font-size: 8pt; }
+    }
+
     .alc-tabs .nav-link { color: rgba(255, 255, 255, .85); border: 0; }
     .alc-tabs .nav-link:hover { color: #fff; }
     .alc-tabs .nav-link.active { color: var(--bs-primary); background-color: var(--bs-card-bg, #fff); }
@@ -242,6 +332,50 @@
 
     // Hesabı engellemeyen uyarılar (girdinin nasıl okunduğu gibi); sonuçla birlikte gösterilir.
     private readonly List<string> _notes = new();
+
+    // Yazdırılabilir kayıt (URS-ALC-OUT-03): hesap anında, o hesabın girdi ve sonuçlarından kurulur; girdi
+    // değişince sonuçla birlikte silinir. Böylece basılan kayıt her zaman ekrandaki sonuca aittir.
+    private sealed record InputLine(string Field, string Entered, string Read);
+    private sealed record ResultLine(string Label, string Value);
+    private sealed record CalculationRecord(string Title, DateTimeOffset ComputedAt, IReadOnlyList<InputLine> Inputs,
+        IReadOnlyList<ResultLine> Results, IReadOnlyList<string> Notes);
+
+    private readonly List<InputLine> _inputs = new();
+    private CalculationRecord? _record;
+
+    // Tarayıcının UTC'den farkı (dakika); kayıttaki saat kullanıcının yerel saatiyle yazılır. Alınamazsa UTC.
+    private int? _utcOffsetMinutes;
+
+    private string SoftwareLine => BuildInfo.ShortCommit.Length > 0
+        ? L["PTCalc {0} · commit {1}", BuildInfo.Version, BuildInfo.ShortCommit]
+        : L["PTCalc {0} · commit bilinmiyor", BuildInfo.Version];
+
+    // @page kenar kutusuna yazılır; CSS dizgesi olduğu için tırnak ve ters eğik çizgi içermemelidir.
+    private string PageFooter => SoftwareLine.Replace("\"", "").Replace("\\", "");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { _utcOffsetMinutes = await JS.InvokeAsync<int>("ptcalcRecord.utcOffsetMinutes"); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+    }
+
+    private async Task PrintRecord()
+    {
+        if (_record is not null) await JS.InvokeVoidAsync("ptcalcRecord.print");
+    }
+
+    private string Stamp(DateTimeOffset utc)
+    {
+        if (_utcOffsetMinutes is not int minutes)
+            return utc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC";
+
+        var offset = TimeSpan.FromMinutes(minutes);
+        string sign = offset < TimeSpan.Zero ? "−" : "+";
+        return utc.ToOffset(offset).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)
+            + $" (UTC{sign}{offset.Duration():hh\\:mm})";
+    }
 
     // Seyreltme tarifi
     private StrengthBasis _recipeBasis = StrengthBasis.Volume;
@@ -268,13 +402,17 @@
         _tab = tab;
         _error = null;
         _notes.Clear();
+        _record = null;
+        _recipe = null;
+        _densityResult = null;
+        _strengthResult = null;
     }
 
     // Girdi değişince o sekmenin sonucu kaldırılır: ekranda hiçbir zaman güncel girdilere ait olmayan bir
     // sonuç kalmaz (URS-ALC-INP-08). Metin alanları her tuşta (oninput), seçimler değişimde tetiklenir.
-    private void ClearRecipe() { _recipe = null; _notes.Clear(); }
-    private void ClearDensity() { _densityResult = null; _notes.Clear(); }
-    private void ClearStrength() { _strengthResult = null; _notes.Clear(); }
+    private void ClearRecipe() { _recipe = null; _record = null; _notes.Clear(); }
+    private void ClearDensity() { _densityResult = null; _record = null; _notes.Clear(); }
+    private void ClearStrength() { _strengthResult = null; _record = null; _notes.Clear(); }
 
     private void ComputeRecipe()
     {
@@ -285,9 +423,24 @@
             double target = Read(_target, L["Hedef derece (%)"]);
             double amount = Read(_amount, L["Hazırlanacak miktar"]);
             double t = Read(_recipeTemp, L["Hazırlama sıcaklığı (°C)"]);
-            _recipe = _recipeBasis == StrengthBasis.Volume
+            bool vol = _recipeBasis == StrengthBasis.Volume;
+            var r = vol
                 ? PTCalc.Core.Alcoholometry.AlcoholDilution.ByVolume(amount, target, stock, t)
                 : PTCalc.Core.Alcoholometry.AlcoholDilution.ByMass(amount, target, stock, t);
+            _recipe = r;
+
+            Choice(L["Derece türü"], vol ? L["Hacimce (%v/v, 20 °C) — miktar mL"] : L["Kütlece (%w/w) — miktar g"]);
+            var results = new List<ResultLine>
+            {
+                new(L["Stok alkol"], $"{F(r.StockVolume)} mL · {F(r.StockMass)} g"),
+                new(L["Saf su"], $"{F(r.WaterVolume)} mL · {F(r.WaterMass)} g"),
+                new(L["Son karışım"], $"{F(r.FinalVolume)} mL · {F(r.FinalMass)} g"),
+                new(L["Kütlece / hacimce derece"], $"{Pct(r.TargetMassPercent, "w/w")} · {Pct(OimlAlcoholometry.MassToVolumePercent(r.TargetMassPercent), "v/v")}"),
+                new(L["Saf etanol"], $"{F(r.EthanolMass)} g"),
+                new(L["Hacim büzülmesi"], $"{F(r.Contraction)} mL"),
+            };
+            if (vol) results.Add(new(L["Basit orantıyla su"], $"{F(r.NaiveWaterVolume)} mL"));
+            Record(L["Seyreltme tarifi"], results);
         });
     }
 
@@ -299,7 +452,16 @@
             double strength = Read(_strength, L["Alkol derecesi (%)"]);
             double t = Read(_densityTemp, L["Sıcaklık (°C)"]);
             double w = _densityBasis == StrengthBasis.Volume ? OimlAlcoholometry.VolumeToMassPercent(strength) : strength;
-            _densityResult = new StrengthPoint(t, OimlAlcoholometry.DensityFromMassPercent(w, t), w, OimlAlcoholometry.MassToVolumePercent(w));
+            var d = new StrengthPoint(t, OimlAlcoholometry.DensityFromMassPercent(w, t), w, OimlAlcoholometry.MassToVolumePercent(w));
+            _densityResult = d;
+
+            Choice(L["Derece türü"], _densityBasis == StrengthBasis.Volume ? L["Hacimce (%v/v, 20 °C)"] : L["Kütlece (%w/w)"]);
+            Record(L["Dereceden yoğunluk"], new List<ResultLine>
+            {
+                new(L["Yoğunluk ({0} °C)", F(d.Temperature, "0.#")], $"{F(d.Density)} kg/m³ · {F(d.Density / 1000, "F5")} g/mL"),
+                new(L["Kütlece derece"], Pct(d.MassPercent, "w/w")),
+                new(L["Hacimce derece (20 °C)"], Pct(d.VolumePercent, "v/v")),
+            });
         });
     }
 
@@ -312,7 +474,16 @@
             double t = Read(_strengthTemp, L["Ölçüm sıcaklığı (°C)"]);
             double rho = _densityUnit == DensityUnit.GramPerMl ? value * 1000 : value;
             double w = OimlAlcoholometry.MassPercentFromDensity(rho, t);
-            _strengthResult = new StrengthPoint(t, rho, w, OimlAlcoholometry.MassToVolumePercent(w));
+            var s = new StrengthPoint(t, rho, w, OimlAlcoholometry.MassToVolumePercent(w));
+            _strengthResult = s;
+
+            Choice(L["Birim"], _densityUnit == DensityUnit.GramPerMl ? "g/mL" : "kg/m³");
+            Record(L["Yoğunluktan derece"], new List<ResultLine>
+            {
+                new(L["Ölçülen yoğunluk ({0} °C)", F(s.Temperature, "0.#")], $"{F(s.Density)} kg/m³ · {F(s.Density / 1000, "F5")} g/mL"),
+                new(L["Kütlece derece"], Pct(s.MassPercent, "w/w")),
+                new(L["Hacimce derece (20 °C)"], Pct(s.VolumePercent, "v/v")),
+            });
         });
     }
 
@@ -320,6 +491,8 @@
     {
         _error = null;
         _notes.Clear();
+        _inputs.Clear();
+        _record = null;
         try { compute(); }
         catch (ArgumentException ex) { _error = ex.Message; }
     }
@@ -331,10 +504,17 @@
             // "1,000" / "1.000": ondalık okunur (1); bin demek olabileceği için okuma biçimi bildirilir (URS-ALC-INP-02).
             if (NumericCellParser.IsAmbiguousGrouping(text))
                 _notes.Add(L["\"{0}\" alanındaki \"{1}\" girdisi {2} olarak okundu: tek ayırıcı ondalık ayırıcı kabul edilir. Binler basamağını kastettiyseniz sayıyı ayırıcısız yazın.", field, text.Trim(), F(v, "0.######")]);
+            _inputs.Add(new InputLine(field, text.Trim(), F(v, "0.######")));
             return v;
         }
         throw new ArgumentException(L["\"{0}\" alanına bir sayı girin.", field]);
     }
+
+    // Seçim kutusundan gelen girdi: kayıtta girilen ve okunan aynıdır.
+    private void Choice(string field, string value) => _inputs.Add(new InputLine(field, value, value));
+
+    private void Record(string title, IReadOnlyList<ResultLine> results)
+        => _record = new CalculationRecord(title, DateTimeOffset.UtcNow, _inputs.ToList(), results, _notes.ToList());
 
     private static string F(double value, string format = "F2") => value.ToString(format, CultureInfo.CurrentCulture);
 

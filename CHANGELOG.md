@@ -11,6 +11,14 @@ Work in progress lives on the `dev` branch; `main` is what runs on https://ptcal
 
 ### Added
 
+- Alcohol dilution: the software version and the short commit ID are shown under the inputs, so a result can be
+  traced to a release (URS-ALC-OUT-04). `BuildInfo` in `PTCalc.Core` reads both from the assembly.
+- Alcohol dilution: printable calculation record. "Print" on a result opens the browser print dialog with a
+  one-page record instead of the screen layout: calculation type, date and time in the user's time zone, software
+  version and commit, method reference (OIML R 22), inputs as entered and as read, results, warnings, page
+  numbers, and name/signature/date fields for the person who calculated and the person who checked
+  (URS-ALC-OUT-03). The record belongs to the result on screen and is discarded when an input changes. "Save as
+  PDF" in the print dialog gives a file.
 - Alcohol dilution: an entry with a single separator followed by exactly three digits ("1,000" or "1.000") is
   still read as a decimal number (1), but the page now states how it was read and how to write a thousand
   (URS-ALC-INP-02). `NumericCellParser.IsAmbiguousGrouping` in `PTCalc.Core`.

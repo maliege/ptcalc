@@ -534,6 +534,28 @@
   <data name="Nokta {0}" xml:space="preserve"><value>Point {0}</value></data>
   <data name="Çizgi {0}" xml:space="preserve"><value>Line {0}</value></data>
   <data name="Poligon {0}" xml:space="preserve"><value>Polygon {0}</value></data>
+  <data name="Yazdır" xml:space="preserve"><value>Print</value></data>
+  <data name="Alkol seyreltme hesap kaydı" xml:space="preserve"><value>Alcohol dilution calculation record</value></data>
+  <data name="Hesap" xml:space="preserve"><value>Calculation</value></data>
+  <data name="Hesap tarihi ve saati" xml:space="preserve"><value>Date and time of calculation</value></data>
+  <data name="Yazılım" xml:space="preserve"><value>Software</value></data>
+  <data name="Yöntem" xml:space="preserve"><value>Method</value></data>
+  <data name="su–etanol yoğunluk denklemi, −20 ile 40 °C" xml:space="preserve"><value>water–ethanol density equation, −20 to 40 °C</value></data>
+  <data name="Girdiler" xml:space="preserve"><value>Inputs</value></data>
+  <data name="Girdi alanı" xml:space="preserve"><value>Field</value></data>
+  <data name="Girilen" xml:space="preserve"><value>As entered</value></data>
+  <data name="Okunan değer" xml:space="preserve"><value>Value read</value></data>
+  <data name="Uyarılar" xml:space="preserve"><value>Warnings</value></data>
+  <data name="Hesaplayan" xml:space="preserve"><value>Calculated by</value></data>
+  <data name="Kontrol eden" xml:space="preserve"><value>Checked by</value></data>
+  <data name="Ad Soyad" xml:space="preserve"><value>Name</value></data>
+  <data name="İmza" xml:space="preserve"><value>Signature</value></data>
+  <data name="Tarih" xml:space="preserve"><value>Date</value></data>
+  <data name="Sayfa" xml:space="preserve"><value>Page</value></data>
+  <data name="Stok alkol" xml:space="preserve"><value>Stock alcohol</value></data>
+  <data name="Saf su" xml:space="preserve"><value>Purified water</value></data>
+  <data name="PTCalc {0} · commit {1}" xml:space="preserve"><value>PTCalc {0} · commit {1}</value></data>
+  <data name="PTCalc {0} · commit bilinmiyor" xml:space="preserve"><value>PTCalc {0} · commit unknown</value></data>
   <!-- çalışma dosyası (.ptcalc) ve "Dosya aç" sayfası -->
   <data name="PTCalc uygulama olarak kuruluysa .ptcalc dosyası çift tıklanarak açılır." xml:space="preserve"><value>If PTCalc is installed as an app, a .ptcalc file opens with a double-click.</value></data>
   <data name="Nasıl?" xml:space="preserve"><value>How?</value></data>

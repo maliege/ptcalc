@@ -556,4 +556,5 @@
   <data name="Saf su" xml:space="preserve"><value>Purified water</value></data>
   <data name="PTCalc {0} · commit {1}" xml:space="preserve"><value>PTCalc {0} · commit {1}</value></data>
   <data name="PTCalc {0} · commit bilinmiyor" xml:space="preserve"><value>PTCalc {0} · commit unknown</value></data>
+  <data name="{0} alkol {1} °C'de OIML R 22 tablolarının sıvı bölgesinin dışındadır: tablolar bu sıcaklıkta {2} ve üzeri için değer verir. Karışım donmuş olabilir; sonuç sıvı bir karışıma karşılık gelmeyebilir." xml:space="preserve"><value>{0} alcohol at {1} °C is outside the liquid region of the OIML R 22 tables: at this temperature the tables give values for {2} and above. The mixture may be frozen; the result may not correspond to a liquid mixture.</value></data>
 </root>

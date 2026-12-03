@@ -10,7 +10,9 @@
 @using PTCalc.Core.Services
 @using PTCalc.Middleware
 @using PTCalc.Components.UI
+@using PTCalc.Services
 @inject IJSRuntime JS
+@inject PendingWorkFile PendingFile
 @inject IStringLocalizer<SharedResource> L
 @implements IDisposable
 
@@ -71,15 +73,15 @@
                         </div>
 
                         <hr />
-                        @* Kaydet / aç. A: bu tarayıcıda otomatik (localStorage). B: .json dosyası. *@
+                        @* Kaydet / aç. A: bu tarayıcıda otomatik (localStorage). B: .ptcalc çalışma dosyası (eski .json da açılır). *@
                         <label class="form-label">@L["Çalışmayı sakla"]</label>
                         <div class="d-flex flex-wrap gap-2">
-                            <button class="btn btn-sm btn-outline-secondary" @onclick="SaveToFileAsync" title="@L["Veri, ayarlar ve grup stilleri tek .json dosyasında"]">
+                            <button class="btn btn-sm btn-outline-secondary" @onclick="SaveToFileAsync" title="@L["Veri, ayarlar ve grup stilleri tek .ptcalc dosyasında"]">
                                 <i class="bi bi-file-earmark-arrow-down"></i> @L["Dosyaya kaydet"]
                             </button>
-                            <label class="btn btn-sm btn-outline-secondary mb-0" title="@L["Daha önce kaydedilmiş .json dosyasını yükle"]">
+                            <label class="btn btn-sm btn-outline-secondary mb-0" title="@L["Daha önce kaydedilmiş .ptcalc (ya da eski .json) dosyasını yükle"]">
                                 <i class="bi bi-folder2-open"></i> @L["Dosyadan aç"]
-                                <InputFile OnChange="OpenFromFileAsync" accept=".json,application/json" class="d-none" />
+                                <InputFile OnChange="OpenFromFileAsync" accept="@FileAccept" class="d-none" />
                             </label>
                         </div>
                         <small class="text-muted d-block mt-2">
@@ -88,6 +90,10 @@
                             {
                                 <text> · </text><a href="javascript:void(0)" @onclick="ForgetLocalAsync" @onclick:preventDefault>@L["bu tarayıcıdaki kopyayı sil"]</a>
                             }
+                        </small>
+                        <small class="text-muted d-block mt-1">
+                            <i class="bi bi-window-plus me-1"></i>@L["PTCalc uygulama olarak kuruluysa .ptcalc dosyası çift tıklanarak açılır."]
+                            <a href="@WorkFile.OpenRoute">@L["Nasıl?"]</a>
                         </small>
 
                     </div>
@@ -789,6 +795,7 @@
 
     // ---- Kalıcılık ----
     private const string LocalStorageKey = "PTCalc.ternary.document.v1";
+    private const string FileAccept = WorkFile.Extension + ",.json,application/json";
     private const string SvgElementId = "ternary-svg";
     private const string SvgWrapId = "ternary-svg-wrap";
     private List<object?[]> lastRows = new();          // son hesaplanan/yüklenen satırlar (otomatik kayıt için)
@@ -1301,10 +1308,10 @@
     {
         if (inputGrid is not null)
             lastRows = RowsFromGrid(await inputGrid.GetDataAsync());
-        var name = $"ternary-{DateTime.Now:yyyyMMdd-HHmm}.json";
+        var name = WorkFile.FileName("ternary", DateTime.Now);
         try
         {
-            await JS.InvokeVoidAsync("ternaryStore.downloadText", name, BuildDocument().ToJson(), "application/json;charset=utf-8");
+            await JS.InvokeVoidAsync("ternaryStore.downloadText", name, BuildDocument().ToJson(), WorkFile.MimeType);
             statusMessage = $"<i class='bi bi-check-circle-fill'></i> {T("{0} indirildi.", name)}";
         }
         catch (JSException ex) { statusMessage = $"<i class='bi bi-x-circle-fill'></i> {T("Dosya oluşturulamadı: {0}", ex.Message)}"; }
@@ -1312,19 +1319,37 @@
 
     private async Task OpenFromFileAsync(InputFileChangeEventArgs e)
     {
-        const long maxBytes = 2 * 1024 * 1024;
-        if (e.File.Size > maxBytes) { statusMessage = $"<i class='bi bi-x-circle-fill'></i> {T("Dosya çok büyük (en fazla 2 MB).")}"; return; }
+        if (e.File.Size > WorkFile.MaxBytes) { statusMessage = $"<i class='bi bi-x-circle-fill'></i> {T("Dosya çok büyük (en fazla 2 MB).")}"; return; }
 
         string json;
-        using (var reader = new StreamReader(e.File.OpenReadStream(maxBytes)))
+        using (var reader = new StreamReader(e.File.OpenReadStream(WorkFile.MaxBytes)))
             json = await reader.ReadToEndAsync();
 
+        await LoadWorkFileAsync(e.File.Name, json);
+    }
+
+    /// <summary>Dosya seçiciden ya da çift tıklanan dosyadan (/open-file) gelen belgeyi yükler; başarılıysa true.</summary>
+    private async Task<bool> LoadWorkFileAsync(string fileName, string json)
+    {
         var doc = TernaryDocument.FromJson(json);
-        if (doc is null) { statusMessage = $"<i class='bi bi-x-circle-fill'></i> {T("Dosya okunamadı: bu bir maege.tr diyagram dosyası değil.")}"; return; }
+        if (doc is null)
+        {
+            statusMessage = $"<i class='bi bi-x-circle-fill'></i> {T("Dosya okunamadı: bu bir PTCalc üçgen faz diyagramı dosyası değil.")}";
+            return false;
+        }
 
         await RestoreDocumentAsync(doc);
-        statusMessage = $"<i class='bi bi-check-circle-fill'></i> {T("{0} yüklendi ({1} satır).", e.File.Name, doc.Rows.Count)}";
+        statusMessage = $"<i class='bi bi-check-circle-fill'></i> {T("{0} yüklendi ({1} satır).", fileName, doc.Rows.Count)}";
         await AutosaveAsync();
+        return true;
+    }
+
+    /// <summary>Grid kendi OnAfterRender'ında kuruluyor; hazır olana kadar (en fazla ~3 s) bekler.</summary>
+    private async Task<bool> WaitForGridAsync()
+    {
+        for (int i = 0; i < 20 && (inputGrid is null || await inputGrid.GetDataAsync() is null); i++)
+            await Task.Delay(150);
+        return inputGrid is not null;
     }
 
     private async Task DownloadSvgAsync()
@@ -1810,8 +1835,15 @@
         isLoaded = true;
         StateHasChanged();
 
-        // Bu tarayıcıda kayıtlı çalışma varsa geri yükle. Grid kendi OnAfterRender'ında
-        // kuruluyor; hazır olana kadar (en fazla ~3 s) bekle.
+        // Çift tıklanan (ya da "Dosya aç" sayfasında seçilen) dosya bu tarayıcıdaki kayıttan önce gelir.
+        if (PendingFile.Take(WorkFile.TernaryApp) is { } launched && await WaitForGridAsync())
+        {
+            var loaded = await LoadWorkFileAsync(launched.Name, launched.Json);
+            StateHasChanged();
+            if (loaded) return;
+        }
+
+        // Bu tarayıcıda kayıtlı çalışma varsa geri yükle.
         string? json = null;
         try { json = await JS.InvokeAsync<string?>("ternaryStore.load", LocalStorageKey); } catch (JSException) { }
         if (string.IsNullOrWhiteSpace(json)) return;
@@ -1819,9 +1851,7 @@
         var doc = TernaryDocument.FromJson(json);
         if (doc is null) return;
 
-        for (int i = 0; i < 20 && (inputGrid is null || await inputGrid.GetDataAsync() is null); i++)
-            await Task.Delay(150);
-        if (inputGrid is null) return;
+        if (!await WaitForGridAsync()) return;
 
         await RestoreDocumentAsync(doc);
         hasLocalCopy = true;

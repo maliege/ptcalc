@@ -99,4 +99,28 @@ public static class NumericCellParser
 
         return double.TryParse(normalized, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
     }
+
+    /// <summary>
+    /// Metin iki anlama gelebiliyor mu: tek bir ayırıcı (nokta ya da virgül), ardından <b>tam üç</b> rakam
+    /// ve önünde sıfırla başlamayan bir–üç rakam. <c>"1,000"</c> ve <c>"1.000"</c> <see cref="TryParse"/>
+    /// kuralıyla ondalık (1) okunur; İngilizce yazımda bin (1000) demek olabilir. <c>"0,125"</c> ve
+    /// <c>"1,00"</c> belirsiz değildir. Okuma kuralını değiştirmez; çağıran kullanıcıyı uyarmak için kullanır.
+    /// </summary>
+    public static bool IsAmbiguousGrouping(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return false;
+
+        var s = text.Trim();
+        if (s[0] is '+' or '-') s = s[1..];
+
+        int sep = s.IndexOfAny(new[] { '.', ',' });
+        if (sep < 1 || sep > 3 || s.Length != sep + 4) return false;
+        if (s[0] == '0') return false;
+
+        for (int i = 0; i < s.Length; i++)
+        {
+            if (i != sep && !char.IsAsciiDigit(s[i])) return false;
+        }
+        return true;
+    }
 }

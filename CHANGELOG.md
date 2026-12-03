@@ -11,6 +11,9 @@ Work in progress lives on the `dev` branch; `main` is what runs on https://ptcal
 
 ### Added
 
+- Alcohol dilution: an entry with a single separator followed by exactly three digits ("1,000" or "1.000") is
+  still read as a decimal number (1), but the page now states how it was read and how to write a thousand
+  (URS-ALC-INP-02). `NumericCellParser.IsAmbiguousGrouping` in `PTCalc.Core`.
 - **Work files open with a double-click (`.ptcalc`).** The phase diagram tool now saves its work file with the
   PTCalc-specific extension `.ptcalc` (content is still JSON, with a new `app` field naming the tool). The web app
   manifest registers the extension (`file_handlers`), so an installed PTCalc opens a double-clicked file in the

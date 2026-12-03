@@ -467,6 +467,7 @@
   <data name="Hacimce derece (20 °C)" xml:space="preserve"><value>Strength by volume (20 °C)</value></data>
   <data name="Ölçülen yoğunluk ({0} °C)" xml:space="preserve"><value>Measured density ({0} °C)</value></data>
   <data name="&quot;{0}&quot; alanına bir sayı girin." xml:space="preserve"><value>Enter a number in the "{0}" field.</value></data>
+  <data name="&quot;{0}&quot; alanındaki &quot;{1}&quot; girdisi {2} olarak okundu: tek ayırıcı ondalık ayırıcı kabul edilir. Binler basamağını kastettiyseniz sayıyı ayırıcısız yazın." xml:space="preserve"><value>The entry "{1}" in the "{0}" field was read as {2}: a single separator is taken as the decimal separator. If you meant thousands, write the number without a separator.</value></data>
   <data name="Stok alkolden istenen derece ve miktarda seyreltme tarifi, dereceden yoğunluk ve yoğunluktan derece (OIML R 22)" xml:space="preserve"><value>Recipe for diluting stock alcohol to a given strength and amount, density from strength and strength from density (OIML R 22)</value></data>
   <data name="Hacim büzülmesi, OIML R 22 formülü ve tabloları, iteratif çözüm, işlenmiş seyreltme örnekleri; 21 kaynak" xml:space="preserve"><value>Volume contraction, the OIML R 22 formula and tables, the iterative solution, worked dilution examples; 21 references</value></data>
   <data name="Yakınlaştırma" xml:space="preserve"><value>Zoom</value></data>

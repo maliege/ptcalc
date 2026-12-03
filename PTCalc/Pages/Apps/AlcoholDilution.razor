@@ -123,6 +123,10 @@
                     {
                         <div class="alert alert-warning py-2 small mt-3 mb-0">@_error</div>
                     }
+                    @foreach (var note in _notes)
+                    {
+                        <div class="alert alert-warning py-2 small mt-3 mb-0" data-alc-note><i class="bi bi-exclamation-triangle me-1"></i>@note</div>
+                    }
                 </div>
             </div>
 
@@ -236,6 +240,9 @@
     private Tab _tab = Tab.Recipe;
     private string? _error;
 
+    // Hesabı engellemeyen uyarılar (girdinin nasıl okunduğu gibi); sonuçla birlikte gösterilir.
+    private readonly List<string> _notes = new();
+
     // Seyreltme tarifi
     private StrengthBasis _recipeBasis = StrengthBasis.Volume;
     private string _stock = "96";
@@ -260,13 +267,14 @@
     {
         _tab = tab;
         _error = null;
+        _notes.Clear();
     }
 
     // Girdi değişince o sekmenin sonucu kaldırılır: ekranda hiçbir zaman güncel girdilere ait olmayan bir
     // sonuç kalmaz (URS-ALC-INP-08). Metin alanları her tuşta (oninput), seçimler değişimde tetiklenir.
-    private void ClearRecipe() => _recipe = null;
-    private void ClearDensity() => _densityResult = null;
-    private void ClearStrength() => _strengthResult = null;
+    private void ClearRecipe() { _recipe = null; _notes.Clear(); }
+    private void ClearDensity() { _densityResult = null; _notes.Clear(); }
+    private void ClearStrength() { _strengthResult = null; _notes.Clear(); }
 
     private void ComputeRecipe()
     {
@@ -311,13 +319,20 @@
     private void Run(Action compute)
     {
         _error = null;
+        _notes.Clear();
         try { compute(); }
         catch (ArgumentException ex) { _error = ex.Message; }
     }
 
     private double Read(string text, string field)
     {
-        if (NumericCellParser.TryParse(text, out double v)) return v;
+        if (NumericCellParser.TryParse(text, out double v))
+        {
+            // "1,000" / "1.000": ondalık okunur (1); bin demek olabileceği için okuma biçimi bildirilir (URS-ALC-INP-02).
+            if (NumericCellParser.IsAmbiguousGrouping(text))
+                _notes.Add(L["\"{0}\" alanındaki \"{1}\" girdisi {2} olarak okundu: tek ayırıcı ondalık ayırıcı kabul edilir. Binler basamağını kastettiyseniz sayıyı ayırıcısız yazın.", field, text.Trim(), F(v, "0.######")]);
+            return v;
+        }
         throw new ArgumentException(L["\"{0}\" alanına bir sayı girin.", field]);
     }
 

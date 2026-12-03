@@ -32,6 +32,22 @@ public class TernaryDocumentTests
     }
 
     [Fact]
+    public void Document_names_its_tool_and_rejects_another_tools_file()
+    {
+        var json = new TernaryDocument().ToJson();
+        Assert.Contains("\"app\": \"ternary-phase-diagram\"", json);
+        Assert.Equal(WorkFile.TernaryApp, TernaryDocument.FromJson(json)!.App);
+
+        // "app" alanı olmayan eski .json kayıtları bu araca aittir
+        var old = TernaryDocument.FromJson("""{ "version": 1, "rows": [], "settings": {} }""");
+        Assert.Equal(WorkFile.TernaryApp, old!.App);
+        Assert.NotNull(TernaryDocument.FromJson("""{ "app": null, "version": 1, "rows": [] }"""));
+        Assert.NotNull(TernaryDocument.FromJson("""{ "app": "Ternary-Phase-Diagram", "version": 1, "rows": [] }"""));
+
+        Assert.Null(TernaryDocument.FromJson("""{ "app": "kinetics", "version": 1, "rows": [] }"""));
+    }
+
+    [Fact]
     public void Older_documents_without_range_open_as_full_triangle()
     {
         var back = TernaryDocument.FromJson("""{ "version": 1, "rows": [], "settings": { "chartTitle": "Eski" } }""");

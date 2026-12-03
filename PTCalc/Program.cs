@@ -3,6 +3,7 @@ using PTCalc.Middleware;
 using PTCalc.Site;
 using PTCalc.Services;
 using PTCalc.Core.Services;
+using PTCalc.Core.Models;
 using Microsoft.AspNetCore.Localization;
 using System.Globalization;
 
@@ -30,6 +31,9 @@ builder.Services.AddScoped<AnalysisState>();
 builder.Services.AddScoped<AnalysisStateF1F2>();
 builder.Services.AddScoped<AnalysisStateDescriptiveStats>();
 builder.Services.AddScoped<AnalysisStateStatistics>();
+
+// Çift tıklanan/seçilen çalışma dosyası /open-file sayfasından araca taşınırken burada bekler.
+builder.Services.AddScoped<PendingWorkFile>();
 
 // İletişim formu: SMTP ayarları appsettings.Production.json (sunucuda) ya da kullanıcı sırlarında (yerelde).
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
@@ -69,6 +73,9 @@ app.MapGet("/culture/set", (string c, string? r, HttpContext ctx) =>
 // Web uygulaması manifesti dile göre. wwwroot'ta statik manifest yok; <link rel="manifest"
 // crossorigin="use-credentials"> ile dil çerezi de gelir, böylece ptcalc.tr Türkçe,
 // ptcalc.net İngilizce açıklamayla kurulur.
+// file_handlers: kurulu uygulama .ptcalc çalışma dosyalarına bağlanır; işletim sisteminde çift tıklanan
+// dosya /open-file sayfasında açılır (yalnız masaüstü Chromium; bkz. wwwroot/js/pwa.js). Her alan adı
+// ayrı kurulumdur, ikisi de aynı uzantıyı ister.
 app.MapGet("/site.webmanifest", (HttpContext ctx) =>
 {
     var en = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
@@ -91,6 +98,14 @@ app.MapGet("/site.webmanifest", (HttpContext ctx) =>
             new { src = "/img/ptcalc/icon-192.png", sizes = "192x192", type = "image/png" },
             new { src = "/img/ptcalc/icon-512.png", sizes = "512x512", type = "image/png" },
             new { src = "/img/ptcalc/icon-512.png", sizes = "512x512", type = "image/png", purpose = "maskable" }
+        },
+        file_handlers = new object[]
+        {
+            new
+            {
+                action = WorkFile.OpenRoute,
+                accept = new Dictionary<string, string[]> { [WorkFile.MimeType] = [WorkFile.Extension] }
+            }
         }
     };
     ctx.Response.Headers.CacheControl = "public, max-age=3600";

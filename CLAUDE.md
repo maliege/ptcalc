@@ -74,7 +74,7 @@ Kullanıcıya görünen her değişiklik `CHANGELOG.md`'nin `[Unreleased]` böl�
 Added / Changed / Fixed / Removed). Sürümde bu bölüm `## [X.Y.Z] - tarih` + Zenodo sürüm DOI'si olur, alttaki karşılaştırma
 bağlantıları güncellenir.
 
-## Durum, kararlar ve yol haritası (2026-11-13)
+## Durum, kararlar ve yol haritası (2026-12-03)
 
 **Durum**
 - Sürüm 1.3.0 (2026-12-03; sürüm DOI 10.5281/zenodo.24784881, concept DOI 10.5281/zenodo.22894811), site canlı;
@@ -84,7 +84,11 @@ bağlantıları güncellenir.
   (ilk commit 2026-09-19) ve ortak geliştirme pratiği kanıtı yok. Bot kontrolleri (bölümler, MIT lisansı, DOI'ler) geçti;
   makale `paper/` içinde hazır (1630 sözcük). Yeniden gönderim teşvik edildi.
 - Alkol seyreltme validasyon dosyası `docs/validation/alcohol-dilution/` (Word, PTC-VAL-ALC-00…07 taslak rev 00);
-  üretici `tools/validation-docs/`. KI-01…03 kodda kapandı (12954ec).
+  üretici `tools/validation-docs/`. KI-01…03 kodda kapandı (12954ec). E-1, E-2, E-7 ve E-9 kodu 1.3.0'da yayımlandı
+  (#22, #24, #25): sürüm/commit satırı (`BuildInfo`), yazdırılabilir hesap kaydı, belirsiz binlik/ondalık girdi uyarısı
+  (`NumericCellParser.IsAmbiguousGrouping`), donma bölgesi uyarısı (`OimlLiquidRange`; sınırlar basılı OIML Tablo I/II'den).
+- Çalışma dosyaları `.ptcalc` uzantılı; kurulu web uygulaması çift tıklanan dosyayı `/open-file` üzerinden açar (#23).
+- OIML R 22 PDF'i yerelde `docs/r022-e75.pdf` (`.gitignore`'da; OIML yayını olduğu için depoya eklenmez).
 
 **Alınan kararlar**
 - Çalışma `dev`'de, yayın yalnız istenince `main`'e birleştirme; Release/etiket yalnız sürüm istenince.
@@ -94,7 +98,12 @@ bağlantıları güncellenir.
 - Validasyon belgeleri yalnız Word üretilir; PDF'i kullanıcı yapar. İmzalarda yalnız rol, depoda isim yok.
 
 **Açık işler**
-- Validasyon: kod eksikleri E-1, E-2, E-4, E-5, E-7, E-9; belgeler 08–12; PQ laboratuvarda (yoğunluk ölçer).
+- Validasyon, kod: E-4 (#4; Ph. Eur. 5.5 alkolimetri tablosu gerekiyor) ve E-5 (#5; 10 vakayı yazardan başka biri,
+  başka bir araçla hesaplamalı). E-3 (#3) belge işi.
+- Validasyon, belge: E-1, E-2, E-7, E-9 için OQ test adımları ve PTC-VAL-ALC-00'daki eksik listesinin güncellenmesi
+  (#1, #2, #6, #7 bu yüzden açık); belgeler 08–12 (#8); IQ/OQ yürütme ve laboratuvarda PQ (#9, yoğunluk ölçer).
+- Denenmedi: yazdırma penceresinde gerçek çıktı/PDF (alt bilgi, sayfa numarası) ve kurulu uygulamayla işletim
+  sisteminde `.ptcalc` çift tıklaması.
 - Good first issue'lar: #13 (çeviri anahtarı testi), #14 (kullanılmayan resx girdileri), #15 ve #16 (birim testleri).
 - Araştırma etkisi kanıtı: laboratuvar deneyleri (tablet çözünme kinetiği + emülsiyon üçgen faz diyagramı).
 
@@ -102,6 +111,6 @@ bağlantıları güncellenir.
 1. Mart 2027'ye kadar düzenli, küçük commit'lerle açıkta geliştirme (tek seferde yığılmış commit'ten kaçın).
 2. Ortak geliştirme kanıtı: GitHub Issues ile iş takibi, PR üzerinden değişiklik, dış katkıcı/kullanıcı geri bildirimi
    (tartışma grubu duyurusu yapıldı/yapılacak), CONTRIBUTING'e "good first issue" önerileri.
-3. Zamanında sürümler (1.2.0, …) ve CHANGELOG.
+3. Zamanında sürümler (1.2.0, 1.3.0, …) ve CHANGELOG.
 4. JOSS'a yeniden gönderim en erken ~25 Mart 2027 (gönderimi kullanıcı yapar; reddedilen kayda atıfla).
    Alternatif/sonraki: alan dergisi (AAPS PharmSciTech, SoftwareX) DDSolver karşılaştırması + kendi deney verisiyle.

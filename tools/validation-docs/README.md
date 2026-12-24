@@ -32,7 +32,8 @@ yalnız penceresiz `WINWORD` sürecini sonlandırın ve `docs/validation/alcohol
 | `alc-nn-*.js` | Her belgenin içeriği; `{ meta, body }` döndürür. Dosya adındaki `nn` belge numarasıdır |
 | `build.js` | Belgeleri üretir |
 | `update-fields.ps1` | İçindekiler ve alanları Word ile günceller |
-| `oiml-source.js` | OIML katsayılarını ve sabitlerini C# kaynağından okur (DS eki, kod incelemesi, referans hesap) |
+| `gaps.js` | Ön değerlendirme eksiklerinin (E-1…E-9) güncel durumu; Plan §15, URS, GxP, FMEA, FS ve protokoller buradan okur |
+| `oiml-source.js` | OIML katsayılarını, sabitlerini ve sıvı bölgesi sınırlarını C# kaynağından okur (DS ekleri, kod incelemesi, referans hesap, OQ beklenen değerleri) |
 | `refcalc.js` | Referans hesap: OIML formülünün sistemden ayrı JavaScript uygulaması; protokollerdeki beklenen değerleri üretir |
 | `compare.js` | OQ-04: sistem kitaplığının çıktılarını (`syscheck/`) referans hesapla karşılaştırır; `node compare.js` |
 | `numeric-checks.js` | OQ-05: yakınsama ve tekdüzelik denetimleri; `node numeric-checks.js` |
@@ -45,4 +46,8 @@ yalnız penceresiz `WINWORD` sürecini sonlandırın ve `docs/validation/alcohol
   açıklama ve değişiklik kontrol numarası eklenir.
 - Sayılan değerler (gereksinim özeti, risk sınıfları, RÖS, katsayı ekleri) betik içinde hesaplanır ya da
   kaynak koddan okunur; elle yazılmaz.
+- Bir eksik giderildiğinde durumu yalnız `gaps.js` içinde değiştirilir; belgelerdeki durum sütunları oradan üretilir.
+  FS, DS ve protokoldeki davranış tanımı ise gerçekleştirilen koda göre elle güncellenir.
+- Kod inceleme raporundaki (`alc-06`) `REVIEW` ve `SUPP` blokları inceleme anının kaydıdır; kod sonradan değişse de
+  güncellenmez, yeni bir ek inceleme bloğu eklenir.
 - `docs/**` ve bu klasör canlı yayını tetiklemez.

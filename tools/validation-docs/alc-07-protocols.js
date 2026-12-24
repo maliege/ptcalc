@@ -2,6 +2,8 @@ const { Paragraph, TextRun } = require("docx");
 const { p, h1, h2, bullets, table, kv, WL, LANDSCAPE, PORTRAIT } = require("./lib");
 const urs = require("./alc-01-urs");
 const r = require("./refcalc");
+const gaps = require("./gaps");
+const { lowestTabulated } = require("./oiml-source");
 
 const meta = {
   docNo: "PTC-VAL-ALC-07",
@@ -61,6 +63,21 @@ function strengthExpect(rhoKg, t) {
 const densityRangeMsg = t =>
   `Yoğunluk ${short(t, 1)} °C'de ${trn(r.rho(1, t))} ile ${trn(r.rho(0, t))} kg/m³ arasında olmalıdır.`;
 
+// Arayüzün uyarı metinleri (FS-ALC-62, FS-ALC-64); sayfadaki metinle aynı kalıp.
+const ambiguousMsg = (field, text, value) =>
+  `"${field}" alanındaki "${text}" girdisi ${value} olarak okundu: tek ayırıcı ondalık ayırıcı kabul edilir. Binler basamağını kastettiyseniz sayıyı ayırıcısız yazın.`;
+const frozenMsg = (basis, percent, t) => {
+  const b = basis === "volume" ? "v/v" : "w/w";
+  const limit = lowestTabulated(basis, t);
+  if (!(percent < limit)) throw new Error(`Donma uyarısı beklenmez: ${basis} ${percent} @ ${t}`);
+  // Sayfa sıcaklığı "0.#" biçiminde, eksi işaretini kısa çizgiyle yazar.
+  return `${pctTr(percent, b)} alkol ${short(t, 1)} °C'de OIML R 22 tablolarının sıvı bölgesinin dışındadır: tablolar bu sıcaklıkta ${pctTr(limit, b)} ve üzeri için değer verir. Karışım donmuş olabilir; sonuç sıvı bir karışıma karşılık gelmeyebilir.`;
+};
+const notFrozen = (basis, percent, t) => {
+  if (percent < lowestTabulated(basis, t)) throw new Error(`Donma uyarısı beklenir: ${basis} ${percent} @ ${t}`);
+  return "Sonuç gösterilir; uyarı yok.";
+};
+
 // Yuvarlama sınırına düşen beklenen değer, ekranda ±0,01 farkla görülebilir; protokolde işaretlenir.
 const nearBoundary = (x, d = 2) => Math.abs(((x * 10 ** d) % 1) - 0.5) < 0.02;
 
@@ -99,12 +116,13 @@ T({ id: "IQ-02", phase: "IQ", title: "Canlı yayının onaylı sürümle aynıl�
     ["Sunucudan (Plesk dosya yöneticisi) PTCalc.Core.dll ve PTCalc.dll dosyalarını indirin; `Get-FileHash -Algorithm SHA256` ile özetlerini yazın.", "Özetler kaydedilir. Periyodik gözden geçirmede bu değerlerle karşılaştırılır."],
   ] });
 T({ id: "IQ-03", phase: "IQ", title: "Sayfada sürüm gösterimi", urs: ["URS-ALC-OUT-04"], risk: "R-25",
-  purpose: "Kullanıcının sayfada gördüğü sürümün onaylı sürüm olduğunu doğrulamak (E-1 giderildikten sonra).",
-  pre: "IQ-01 tamamlandı; FS-ALC-60 gerçekleştirilmiş.",
-  accept: "Her iki alan adında sürüm ve commit IQ-01 ile aynı.",
+  purpose: "Kullanıcının sayfada gördüğü sürümün onaylı sürüm olduğunu doğrulamak (FS-ALC-60).",
+  pre: "IQ-01 tamamlandı.",
+  accept: "Her iki alan adında sürüm ve commit IQ-01 ile aynı; satır üç sekmede de görünür.",
   steps: [
-    ["https://ptcalc.tr/alcohol-dilution sayfasının altındaki sürüm satırını okuyun; ekran görüntüsü alın.", "\"PTCalc vX.Y.Z · commit <7 karakter>\"; IQ-01 ile aynı."],
-    ["https://ptcalc.net/alcohol-dilution için aynı adımı yapın.", "Aynı sürüm ve commit."],
+    ["https://ptcalc.tr/alcohol-dilution sayfasında hesap kartının alt bilgisindeki sürüm satırını okuyun; ekran görüntüsü alın.", "\"PTCalc X.Y.Z · commit <7 karakter>\"; sürüm IQ-01'deki etiketle, 7 karakter IQ-01'deki commit kimliğinin başıyla aynı. \"commit bilinmiyor\" yazmaz."],
+    ["Dereceden yoğunluk ve Yoğunluktan derece sekmelerine geçin; satırı okuyun.", "Aynı satır."],
+    ["https://ptcalc.net/alcohol-dilution için ilk adımı yapın.", "Aynı sürüm ve commit."],
   ] });
 T({ id: "IQ-04", phase: "IQ", title: "HTTPS ve yönlendirme", urs: ["URS-ALC-SEC-01"], risk: "R-29",
   purpose: "Sistemin yalnız şifreli bağlantıyla sunulduğunu doğrulamak.",
@@ -132,7 +150,7 @@ T({ id: "IQ-06", phase: "IQ", title: "Yerel kurulum (isteğe bağlı)", urs: ["U
   ] });
 
 // OQ — otomatik
-T({ id: "OQ-01", phase: "OQ", title: "Otomatik test paketi", urs: ["URS-ALC-ACC-02", "URS-ALC-ACC-04", "URS-ALC-ACC-06", "URS-ALC-ACC-07", "URS-ALC-ACC-08", "URS-ALC-INP-01", "URS-ALC-INP-04", "URS-ALC-INP-05", "URS-ALC-INP-06", "URS-ALC-INP-07", "URS-ALC-REC-03", "URS-ALC-REC-04"], risk: "R-01…R-11, R-15, R-17",
+T({ id: "OQ-01", phase: "OQ", title: "Otomatik test paketi", urs: ["URS-ALC-ACC-02", "URS-ALC-ACC-04", "URS-ALC-ACC-06", "URS-ALC-ACC-07", "URS-ALC-ACC-08", "URS-ALC-INP-01", "URS-ALC-INP-02", "URS-ALC-INP-04", "URS-ALC-INP-05", "URS-ALC-INP-06", "URS-ALC-INP-07", "URS-ALC-INP-10", "URS-ALC-OUT-04", "URS-ALC-REC-03", "URS-ALC-REC-04"], risk: "R-01…R-12, R-15…R-17, R-25",
   purpose: "Hesap kitaplığının otomatik testlerini onaylı sürümde, iki işletim sisteminde ve iki bölge ayarında koşmak.",
   pre: "IQ-01 tamamlandı; KI-01 ve KI-02 kapatılmış (PTC-VAL-ALC-06).",
   accept: "Tüm testler başarılı; TRX çıktıları eklendi.",
@@ -140,6 +158,7 @@ T({ id: "OQ-01", phase: "OQ", title: "Otomatik test paketi", urs: ["URS-ALC-ACC-
     ["Onaylı commit'te Windows (Türkçe bölge ayarı) üzerinde `dotnet test PTCalc.Core.Tests -c Release --logger trx` çalıştırın; toplam/başarılı/başarısız sayılarını yazın; TRX dosyasını ekleyin.", "Başarısız 0."],
     ["GitHub Actions \"test\" iş akışının onaylı commit için Ubuntu ve Windows işlerini açın; sonuçlarını ve çalışma numarasını yazın; TRX yapıtlarını indirip ekleyin.", "İki iş de başarılı."],
     ["İki ortamdaki toplam test sayılarını karşılaştırın.", "Sayılar aynı."],
+    ["Windows'ta `dotnet test PTCalc.Core.Tests -c Release --filter \"FullyQualifiedName~AlcoholometryTests|FullyQualifiedName~OimlLiquidRangeTests|FullyQualifiedName~NumericCellParserTests|FullyQualifiedName~BuildInfoTests\"` çalıştırın; sınıf başına test sayısını yazın.", "Dört sınıfın tümü koşulur; başarısız 0."],
   ] });
 T({ id: "OQ-02", phase: "OQ", title: "OIML basılı tablolarıyla karşılaştırma (sıkı ölçüt)", urs: ["URS-ALC-ACC-01", "URS-ALC-ACC-02"], risk: "R-01, R-02, R-10",
   purpose: "KI-02 kapatıldıktan sonra tablo testinin 0,01 payını yalnız yuvarlama sınırındaki hücrelerde kullandığını doğrulamak.",
@@ -220,15 +239,20 @@ T({ id: "OQ-14", phase: "OQ", title: "Yoğunluktan derece", urs: ["URS-ALC-STR-0
       `Birim g/mL; yoğunluk ${trn(rho / 1000, 5)}; sıcaklık ${short(t, 1)}; Hesapla.`, e.text]),
     [`Birimi kg/m³ yapın; yoğunluk ${trn(str[0].a[0])}; sıcaklık 20; Hesapla.`, `${str[0].e.text} (g/mL ile aynı).`],
   ] });
-T({ id: "OQ-15", phase: "OQ", title: "Sayı okuma ve ondalık ayırıcı", urs: ["URS-ALC-INP-01", "URS-ALC-INP-02"], risk: "R-11, R-12",
-  purpose: "Nokta ve virgülün aynı sonucu verdiğini ve belirsiz girdinin nasıl okunduğunu doğrulamak.",
-  pre: "Seyreltme tarifi sekmesi; Hacimce.",
-  accept: "Ayırıcıdan bağımsız aynı sonuç; belirsiz girdi okunan değerle gösterilir ve (E-7 sonrası) uyarı verilir.",
+T({ id: "OQ-15", phase: "OQ", title: "Sayı okuma, ondalık ayırıcı ve belirsiz girdi uyarısı", urs: ["URS-ALC-INP-01", "URS-ALC-INP-02"], risk: "R-11, R-12",
+  purpose: "Nokta ve virgülün aynı sonucu verdiğini; belirsiz girdinin nasıl okunduğunun kullanıcıya bildirildiğini doğrulamak (FS-ALC-40, FS-ALC-62).",
+  pre: "Seyreltme tarifi sekmesi; Hacimce; Türkçe arayüz.",
+  accept: "Ayırıcıdan bağımsız aynı sonuç; belirsiz girdide hesap yapılır, okunan değer başlıkta gösterilir ve uyarı metni beklenenle aynıdır; belirsiz olmayan girdide uyarı yoktur.",
   steps: [
-    ["Stok \"96,5\", hedef 70, miktar 100, sıcaklık 20; Hesapla; stok hacmini yazın.", `Stok hacmi ${trn(r.dilution("volume", 100, 70, 96.5, 20).stockVolume)} mL; başlıkta stok %96,5.`],
-    ["Stok \"96.5\" ile tekrarlayın.", "Bir önceki adımla aynı sonuç."],
-    ["Stok 96; miktar \"1,000\"; Hesapla.", `Başlıkta miktar 1 mL; FS-ALC-62 uyarısı ("1,000" 1 olarak okundu…); stok hacmi ${trn(r.dilution("volume", 1, 70, 96, 20).stockVolume)} mL.`],
+    ["Stok \"96,5\", hedef 70, miktar 100, sıcaklık 20; Hesapla; stok hacmini yazın.", `Stok hacmi ${trn(r.dilution("volume", 100, 70, 96.5, 20).stockVolume)} mL; başlıkta stok %96,5; uyarı yok.`],
+    ["Stok \"96.5\" ile tekrarlayın.", "Bir önceki adımla aynı sonuç; uyarı yok."],
+    ["Stok 96; miktar \"1,000\"; Hesapla.", [`Başlıkta miktar 1 mL; stok hacmi ${trn(r.dilution("volume", 1, 70, 96, 20).stockVolume)} mL.`, `Uyarı: ${ambiguousMsg("Hazırlanacak miktar", "1,000", "1")}`]],
+    ["Miktar \"2.500\"; Hesapla.", [`Başlıkta miktar 2,5 mL; stok hacmi ${trn(r.dilution("volume", 2.5, 70, 96, 20).stockVolume)} mL.`, `Uyarı: ${ambiguousMsg("Hazırlanacak miktar", "2.500", "2,5")}`]],
     ["Miktar \"1000\"; Hesapla.", `Başlıkta 1000 mL; uyarı yok; stok hacmi ${trn(r.dilution("volume", 1000, 70, 96, 20).stockVolume)} mL.`],
+    ["Miktar \"0,250\"; Hesapla.", `Başlıkta 0,25 mL; uyarı yok (sıfırla başlayan girdi belirsiz değildir); stok hacmi ${trn(r.dilution("volume", 0.25, 70, 96, 20).stockVolume)} mL.`],
+    ["Miktar \"1,00\"; Hesapla.", "Başlıkta 1 mL; uyarı yok (ayırıcıdan sonra iki rakam)."],
+    ["Miktar \"1,000\" ile Hesapla'ya basın; uyarı ekrandayken miktarı 100 yapın (Hesapla'ya basmadan).", "Sonuçla birlikte uyarı da ekrandan kalkar."],
+    ["https://ptcalc.net/alcohol-dilution (İngilizce): miktar \"1,000\"; Hesapla.", "Uyarı: The entry \"1,000\" in the \"Amount to prepare\" field was read as 1: a single separator is taken as the decimal separator. If you meant thousands, write the number without a separator."],
   ] });
 T({ id: "OQ-16", phase: "OQ", title: "Hatalı girdi iletileri", urs: ["URS-ALC-INP-03", "URS-ALC-INP-04", "URS-ALC-INP-05", "URS-ALC-INP-06", "URS-ALC-INP-07", "URS-ALC-INP-08"], risk: "R-13…R-17",
   purpose: "Her geçersiz girdide doğru iletinin gösterildiğini ve sonuç üretilmediğini doğrulamak.",
@@ -256,15 +280,18 @@ T({ id: "OQ-17", phase: "OQ", title: "Sınır değerlerin kabulü", urs: ["URS-A
     ["Yoğunluktan derece: birim kg/m³; yoğunluk " + trn(r.rho(0, 20)) + "; sıcaklık 20; Hesapla.", `Kabul edilir; kütlece derece ${pctTr(r.massFromDensity(Number(r.rho(0, 20).toFixed(2)), 20), "w/w")}.`],
   ] });
 T({ id: "OQ-18", phase: "OQ", title: "Sekme ve sonuç davranışı", urs: ["URS-ALC-INP-08", "URS-ALC-INP-09"], risk: "R-13, R-31",
-  purpose: "Eski sonucun ekranda kalmadığını doğrulamak (E-8 sonrası).",
-  pre: "FS-ALC-63 gerçekleştirilmiş.",
+  purpose: "Ekranda hiçbir zaman güncel girdilere ait olmayan bir sonuç kalmadığını doğrulamak (FS-ALC-05, FS-ALC-50, FS-ALC-63).",
+  pre: "Seyreltme tarifi sekmesi; Türkçe arayüz.",
   accept: "Her adım beklendiği gibi.",
   steps: [
-    ["OQ-10 hesabını yapın; Dereceden yoğunluk sekmesine geçip geri dönün.", "Tarif sonucu duruyor; varsa hata iletisi silinmiş."],
-    ["Tarif sonucu ekrandayken hedef dereceyi 60 yapın (Hesapla'ya basmadan).", "Tarif sonucu ekrandan kalkar."],
-    ["Derece türünü değiştirin (Hesapla'ya basmadan).", "Sonuç ekrandan kalkar."],
-    ["Geçerli bir sonuç varken geçersiz girdiyle Hesapla'ya basın.", "Yalnız hata iletisi; sonuç yok."],
-    ["Sunucu bağlantısını kesin (tarayıcıda ağı çevrimdışı yapın); bir girdiyi değiştirip Hesapla'ya basın; bağlantıyı açın.", "Yeniden bağlanma uyarısı görünür; güncel olmayan sonuç gösterilmez."],
+    ["OQ-10 hesabını yapın; tarif sonucu ekrandayken hedef derece alanına bir karakter yazın (ör. 70 → 705; Hesapla'ya basmadan).", "Tarif kartı ilk tuşta ekrandan kalkar."],
+    ["Hedefi 70 yapıp Hesapla'ya basın; sırasıyla stok, miktar ve sıcaklık alanlarında aynı denemeyi yapın (her birinden önce yeniden hesaplayın).", "Her alanda ilk tuşta sonuç kalkar."],
+    ["Yeniden hesaplayın; derece türünü değiştirin (Hesapla'ya basmadan).", "Sonuç ekrandan kalkar; miktar etiketi yeni birime döner."],
+    ["Yeniden hesaplayın; Dereceden yoğunluk sekmesine geçip Seyreltme tarifi sekmesine dönün.", "Tarif sonucu yok; girdiler korunmuş; hata iletisi ve uyarı yok. Hesapla'ya basınca aynı sonuç gelir."],
+    ["Dereceden yoğunluk sekmesinde hesap yapın; derece, sıcaklık ve derece türünü sırayla değiştirin (her birinden önce yeniden hesaplayın).", "Her değişiklikte sonuç kalkar."],
+    ["Yoğunluktan derece sekmesinde hesap yapın; yoğunluk, birim ve sıcaklığı sırayla değiştirin (her birinden önce yeniden hesaplayın).", "Her değişiklikte sonuç kalkar."],
+    ["Geçerli bir sonuç varken geçersiz girdiyle (ör. stok \"abc\") Hesapla'ya basın.", "Yalnız hata iletisi; sonuç yok."],
+    ["Geçerli bir sonuç varken sunucu bağlantısını kesin (tarayıcıda ağı çevrimdışı yapın); bir girdiyi değiştirip Hesapla'ya basın; bağlantıyı açın.", "Yeniden bağlanma uyarısı görünür; bağlantı dönünce güncel olmayan sonuç gösterilmez."],
   ] });
 T({ id: "OQ-19", phase: "OQ", title: "İngilizce arayüz ve dil", urs: ["URS-ALC-LNG-01", "URS-ALC-LNG-02", "URS-ALC-LNG-03", "URS-ALC-ACC-07"], risk: "R-26, R-27",
   purpose: "İngilizce arayüzde aynı sonucun dile uygun biçimde gösterildiğini ve çeviri eksiği olmadığını doğrulamak.",
@@ -287,26 +314,54 @@ T({ id: "OQ-21", phase: "OQ", title: "Rehber, yöntem sayfası ve veri saklanmam
   pre: "—",
   accept: "Her adım beklendiği gibi.",
   steps: [
-    ["Sayfanın sağındaki kısa rehberin \"Sınırlar\" bölümünü okuyun.", "Yalnız su–etanol; gerçek yoğunluk / cam düzeltmesi yok; enjeksiyonluk çözeltiler; sıcaklık aralığı ve donma bölgesi (FS-ALC-65)."],
+    ["Sayfanın sağındaki kısa rehberin \"Sınırlar\" bölümünü okuyun.", ["Yalnız su–etanol; gerçek yoğunluk / cam düzeltmesi yok; enjeksiyonluk çözeltiler.", "Donma bölgesi (FS-ALC-65): bu madde henüz gerçekleştirilmedi; gerçekleştirilmeden yürütülürse adım kalır ve sapma açılır.", "Sıcaklık aralığı (−20…40 °C) \"Yöntem\" bölümünde yazılı."]],
     ["/about-alcohol-dilution sayfasını açın; formül, ters çözüm, seyreltme hesabı ve kaynaklar bölümlerini bulun.", "Bölümler var; kaynaklar DOI ya da yayın bilgisiyle."],
     ["Bir hesap yapın; sayfayı yenileyin.", "Girdiler varsayılana döner; sonuç yok."],
   ] });
-T({ id: "OQ-22", phase: "OQ", title: "Yazdırılabilir çıktı", urs: ["URS-ALC-OUT-03"], risk: "R-24",
-  purpose: "Çıktının gerekli bütün öğeleri içerdiğini doğrulamak (E-2 sonrası).",
-  pre: "FS-ALC-61 gerçekleştirilmiş.",
-  accept: "Çıktı FS-ALC-61'deki her öğeyi içerir; değerler ekrandakiyle aynı.",
+// OQ-22 / OQ-23 ortak değerleri
+const frzDen = densityExpect("mass", 10, -15);
+const frzRhoIn = Number(frzDen.rho.toFixed(2));
+const frzStr = strengthExpect(frzRhoIn, -15);
+const frzRec = recipeSteps("volume", 100, 20, 96, -10);
+
+T({ id: "OQ-22", phase: "OQ", title: "Yazdırılabilir hesap kaydı", urs: ["URS-ALC-OUT-03", "URS-ALC-OUT-04", "URS-ALC-INP-02"], risk: "R-24, R-25",
+  purpose: "Yazdırılan kaydın gerekli bütün öğeleri içerdiğini, ekrandaki sonuçla aynı olduğunu ve yalnız güncel sonuca ait olduğunu doğrulamak (FS-ALC-61).",
+  pre: "Chrome ya da Edge, sürüm 131 ve sonrası (sayfa alt bilgisi için; sürümü yazın). Yazıcı olarak \"PDF olarak kaydet\"; kâğıt A4; tarayıcının kendi üst/alt bilgisi kapalı.",
+  accept: "Çıktı FS-ALC-61'deki her öğeyi içerir; değerler ekrandakiyle aynı; ekran düzeninden hiçbir öğe basılmaz; kayıt eski bir sonuca ait olamaz.",
   steps: [
-    ["OQ-10 hesabını yapın; \"Yazdır / PDF\" düğmesine basın; PDF olarak kaydedin ve ekleyin.", "Yazdırma görünümü açılır; yalnız çıktı bölümü."],
-    ["Çıktıda şu öğeleri işaretleyin: başlık ve işlev; girilen metin ve okunan değerle girdiler; sonuçlar; OIML R 22 referansı; tarih–saat (ISO 8601, saat dilimi); sürüm ve commit; sayfa adresi; Hesaplayan ve Kontrol eden alanları; sayfa numarası.", "Tüm öğeler var; değerler OQ-10 ile aynı; sürüm IQ-01 ile aynı."],
+    ["Seyreltme tarifi: OQ-10 hesabını yapın; tarif kartındaki \"Yazdır\" düğmesine basın.", "Tarayıcının yazdırma penceresi açılır; önizlemede yalnız hesap kaydı vardır (menü, sekmeler, girdi alanları, rehber yok); tek sayfa."],
+    ["PDF olarak kaydedip ekleyin. Kayıtta üst bölümü okuyun.", ["Başlık: PTCalc · Alkol seyreltme hesap kaydı", "Hesap: Seyreltme tarifi", "Hesap tarihi ve saati: YYYY-AA-GG SS:DD:SS (UTC±SS:DD) biçiminde; tarih, saat ve UTC farkı uygulayıcının bilgisayarının yerel saatiyle aynı (en çok 1 dakika fark)", "Yazılım: IQ-03'teki satırla aynı", "Yöntem: OIML R 22 (1975), International Alcoholometric Tables; su–etanol yoğunluk denklemi, −20 ile 40 °C"]],
+    ["Girdiler tablosunu okuyun (Girdi alanı / Girilen / Okunan değer).", ["Stok alkol derecesi (%): 96 / 96", "Hedef derece (%): 70 / 70", "Hazırlanacak miktar: 100 / 100", "Hazırlama sıcaklığı (°C): 20 / 20", "Derece türü: Hacimce (%v/v, 20 °C) — miktar mL"]],
+    ["Sonuçlar tablosunu okuyun ve ekrandaki tarifle karşılaştırın.", [`Stok alkol: ${trn(rec1.x.stockVolume)} mL · ${trn(rec1.x.stockMass)} g`, `Saf su: ${trn(rec1.x.waterVolume)} mL · ${trn(rec1.x.waterMass)} g`, ...rec1.rows, "Tüm değerler ekrandakiyle aynı."]],
+    ["İmza tablosunu ve sayfa alt bilgisini okuyun.", ["\"Hesaplayan\" ve \"Kontrol eden\" sütunları; Ad Soyad, İmza, Tarih satırları; boş.", "Sol altta sürüm satırı; sağ altta \"Sayfa 1 / 1\".", "\"Uyarılar\" bölümü yok."]],
+    ["Miktarı \"1,000\" yapıp Hesapla'ya basın; Yazdır; PDF'i ekleyin.", ["Girdiler: Hazırlanacak miktar: 1,000 / 1", `Uyarılar: ${ambiguousMsg("Hazırlanacak miktar", "1,000", "1")}`]],
+    ["Dereceden yoğunluk: Kütlece 10; sıcaklık -15; Hesapla; Yazdır; PDF'i ekleyin.", ["Hesap: Dereceden yoğunluk", "Girdiler: Alkol derecesi (%): 10 / 10; Sıcaklık (°C): -15 / -15; Derece türü: Kütlece (%w/w)", `Sonuçlar: ${frzDen.text}`, `Uyarılar: ${frozenMsg("mass", 10, -15)}`]],
+    [`Yoğunluktan derece: birim g/mL; yoğunluk ${trn(str[0].a[0] / 1000, 5)}; sıcaklık 20; Hesapla; Yazdır; PDF'i ekleyin.`, ["Hesap: Yoğunluktan derece", `Girdiler: Ölçülen yoğunluk: ${trn(str[0].a[0] / 1000, 5)} / ${trn(str[0].a[0] / 1000, 5)}; Ölçüm sıcaklığı (°C): 20 / 20; Birim: g/mL`, `Sonuçlar: Ölçülen yoğunluk (20 °C): ${trn(str[0].a[0])} kg/m³ · ${trn(str[0].a[0] / 1000, 5)} g/mL; ${str[0].e.text}`]],
+    ["Bir sonuç ekrandayken bir girdiyi değiştirin (Hesapla'ya basmadan); tarayıcının yazdırma penceresini klavyeden açın (Ctrl+P).", "Sonuç kartı ve \"Yazdır\" düğmesi yoktur; önizlemede hesap kaydı yoktur, sayfanın olağan görünümü basılır (önceki sonucun kaydı basılamaz)."],
+    ["https://ptcalc.net/alcohol-dilution (İngilizce): OQ-10 girdileriyle Hesapla; Print; PDF'i ekleyin.", ["Başlık: PTCalc · Alcohol dilution calculation record; bölümler Inputs, Results; sütunlar Field / As entered / Value read; imza: Calculated by, Checked by; alt bilgi \"Page 1 / 1\".", `Stock alcohol: ${enn(rec1.x.stockVolume)} mL · ${enn(rec1.x.stockMass)} g; Purified water: ${enn(rec1.x.waterVolume)} mL · ${enn(rec1.x.waterMass)} g (nokta ondalık); Türkçe metin yok.`]],
+    ["Firefox'ta (sürümünü yazın) ilk adımı yapın; PDF'i ekleyin.", "Önizlemede yalnız hesap kaydı; içerik aynı. Sayfa alt bilgisinin basılıp basılmadığını yazın (bilgi amaçlı; KI-09)."],
   ] });
 T({ id: "OQ-23", phase: "OQ", title: "Donma bölgesi uyarısı", urs: ["URS-ALC-INP-10"], risk: "R-16",
-  purpose: "Donma bölgesindeki bileşimde uyarı verildiğini doğrulamak (E-9 sonrası).",
-  pre: "FS-ALC-64 gerçekleştirilmiş.",
-  accept: "Sınırın altında uyarı var, üstünde yok; sonuç her iki durumda gösterilir.",
+  purpose: "OIML tablolarının sıvı bölgesi dışındaki bileşimde uyarı verildiğini, sınırda ve üstünde verilmediğini doğrulamak (FS-ALC-64).",
+  pre: "Türkçe arayüz. Beklenen sınırlar belge üretilirken kaynak koddaki tablodan okunmuştur; tablonun basılı OIML tablolarıyla aynılığı kod incelemesinde (PTC-VAL-ALC-06 Ek B) gösterilir.",
+  accept: "Sınırın altında uyarı metni beklenenle aynı; sınırda ve üstünde, 0 °C ve üzerinde uyarı yok; sonuç her durumda gösterilir ve uyarıdan etkilenmez.",
   steps: [
-    ["Dereceden yoğunluk: Kütlece 10; sıcaklık -15; Hesapla.", "Sonuç ve donma uyarısı gösterilir."],
-    ["Kütlece 40; sıcaklık -15; Hesapla.", "Sonuç gösterilir; uyarı yok."],
-    ["Kütlece 10; sıcaklık 5; Hesapla.", "Uyarı yok (0 °C üstü)."],
+    ["Dereceden yoğunluk: Kütlece 10; sıcaklık -15; Hesapla.", [frzDen.text, `Uyarı: ${frozenMsg("mass", 10, -15)}`]],
+    [`Kütlece ${lowestTabulated("mass", -15)}; sıcaklık -15; Hesapla.`, `${notFrozen("mass", lowestTabulated("mass", -15), -15)} (Derece sınıra eşit.)`],
+    [`Kütlece ${trn(lowestTabulated("mass", -15) - 0.01)}; sıcaklık -15; Hesapla.`, `Uyarı: ${frozenMsg("mass", lowestTabulated("mass", -15) - 0.01, -15)}`],
+    ["Kütlece 40; sıcaklık -15; Hesapla.", notFrozen("mass", 40, -15)],
+    ["Hacimce 30; sıcaklık -15; Hesapla.", `Uyarı: ${frozenMsg("volume", 30, -15)}`],
+    [`Hacimce ${lowestTabulated("volume", -15)}; sıcaklık -15; Hesapla.`, notFrozen("volume", lowestTabulated("volume", -15), -15)],
+    [`Kütlece ${lowestTabulated("mass", -15)}; sıcaklık -15,5; Hesapla.`, [`Uyarı: ${frozenMsg("mass", lowestTabulated("mass", -15), -15.5)}`, "(Ara sıcaklıkta daha soğuk sütunun, −16 °C'nin sınırı kullanılır.)"]],
+    ["Kütlece 2; sıcaklık -0,5; Hesapla.", `Uyarı: ${frozenMsg("mass", 2, -0.5)}`],
+    ["Kütlece 0; sıcaklık 0; Hesapla.", notFrozen("mass", 0, 0)],
+    ["Kütlece 10; sıcaklık 5; Hesapla.", notFrozen("mass", 10, 5)],
+    ["Kütlece 29; sıcaklık -20; Hesapla. Ardından Kütlece 30; sıcaklık -20.", [`29: Uyarı: ${frozenMsg("mass", 29, -20)}`, `30: ${notFrozen("mass", 30, -20)}`]],
+    ["Seyreltme tarifi: Hacimce; stok 96; hedef 20; miktar 100; sıcaklık -10; Hesapla.", [`Tarif gösterilir: 1. ${frzRec.s1}`, `2. ${frzRec.s2}`, `Uyarı (hedef derece için): ${frozenMsg("volume", 20, -10)}`]],
+    ["Seyreltme tarifi: Hacimce; stok 96; hedef 70; miktar 100; sıcaklık -10; Hesapla.", notFrozen("volume", 70, -10)],
+    [`Yoğunluktan derece: birim kg/m³; yoğunluk ${trn(frzRhoIn)}; sıcaklık -15; Hesapla.`, [frzStr.text, `Uyarı (hesaplanan kütlece derece için): ${frozenMsg("mass", Number(frzStr.w.toFixed(2)), -15)}`]],
+    ["Uyarı ekrandayken bir girdiyi değiştirin (Hesapla'ya basmadan).", "Sonuçla birlikte uyarı da kalkar."],
+    ["https://ptcalc.net/alcohol-dilution (İngilizce): Dereceden yoğunluk sekmesi; kütlece 10; sıcaklık -15; hesaplayın.", `Uyarı: ${pctEn(10, "w/w")} alcohol at -15 °C is outside the liquid region of the OIML R 22 tables: at this temperature the tables give values for ${pctEn(lowestTabulated("mass", -15), "w/w")} and above. The mixture may be frozen; the result may not correspond to a liquid mixture.`],
   ] });
 
 // PQ
@@ -402,7 +457,8 @@ const body = [
   h1("2. Ön Koşullar"),
   ...bullets([
     "PTC-VAL-ALC-00…06 onaylıdır; kod inceleme raporunun (PTC-VAL-ALC-06) majör ve minör bulguları kapatılmıştır.",
-    "Ön değerlendirme eksikleri (E-1…E-9) giderilmiş, sürüm dondurulmuştur; bağlı oldukları test durumları (IQ-03, OQ-03, OQ-15 adım 3, OQ-18, OQ-22, OQ-23) ancak bundan sonra yürütülür.",
+    "Ön değerlendirme eksikleri (E-1…E-9) giderilmiş ya da gerekçeli kabul edilmiş, sürüm dondurulmuştur.",
+    `${gaps.AS_OF} itibarıyla durum (PTC-VAL-ALC-00 §15): ${gaps.closedIds.join(", ")} giderildi; bağlı test durumları (IQ-03, OQ-15, OQ-18, OQ-22, OQ-23) yürütülebilir. ${gaps.openIds.join(", ")} açıktır: OQ-03 (E-4) ve OQ-04 adım 2 (E-5) bu eksikler giderilmeden yürütülemez; E-3 IQ-01 adım 3'ün kabulünü etkiler. FS-ALC-65 açık olduğu için OQ-21 adım 1'in donma bölgesi maddesi karşılanmaz.`,
     "Uygulayıcılar bu protokol ve PTC-VAL-ALC-00 §10 (GDP) konusunda eğitilmiştir; eğitim kayıtları dosyadadır.",
     "PQ için cihaz ve malzemeler PTC-VAL-ALC-00 §11.3'e uygundur; kalibrasyonlar geçerlidir.",
   ]),

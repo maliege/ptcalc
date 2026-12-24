@@ -1,4 +1,5 @@
 const { p, h1, h2, bullets, table, kv, WL, LANDSCAPE, PORTRAIT } = require("./lib");
+const gaps = require("./gaps");
 
 const meta = {
   docNo: "PTC-VAL-ALC-03",
@@ -6,7 +7,7 @@ const meta = {
   status: "TASLAK — onaya sunulacak",
   title: "Risk Değerlendirmesi (FMEA)",
   system: "Alkol Seyreltme Aracı (ptcalc.tr/alcohol-dilution)",
-  version: "Değerlendirme v1.1.0 kodu üzerinde yapılmıştır; dondurulan sürümle yeniden gözden geçirilir.",
+  version: `Başlangıç puanları v1.1.0 kodu üzerindedir; risk azaltma eylemlerinin durumu (§6.5) ${gaps.AS_OF} itibarıyladır. Dondurulan sürümle yeniden gözden geçirilir.`,
   related: "PTC-VAL-ALC-00 Validasyon Planı; PTC-VAL-ALC-01 URS; PTC-VAL-ALC-02 GxP Değerlendirmesi",
   revisions: [["00", "", "İlk yayın.", "—"]],
 };
@@ -168,6 +169,10 @@ const count = (pred) => R.filter(pred).length;
 const highOnes = R.filter(r => r.cls === "Yüksek");
 const residualOver = R.filter(r => r.rrpn > 6);
 
+// Eylemi bir ön değerlendirme eksiğine (E-n) bağlı riskler ve o eksiğin güncel durumu.
+const gapRows = R.flatMap(r => [...new Set(r.act.match(/E-\d/g) ?? [])].map(e => [r.id, e, gaps.status(e)]));
+const guideRisk = R.find(r => r.mode.startsWith("Araç kapsam dışı")).id;
+
 const body = [
   h1("1. Amaç"),
   p("Bu belge, Alkol Seyreltme aracının hata türlerini, etkilerini ve nedenlerini ICH Q9(R1) ve GAMP 5 ilkelerine göre değerlendirir; her risk için mevcut kontrolleri, risk azaltma eylemlerini ve validasyonda uygulanacak doğrulamayı belirler. Sonuçlar test derinliğini (PTC-VAL-ALC-00 §7.2) ve izlenebilirlik matrisini (PTC-VAL-ALC-10) besler."),
@@ -244,7 +249,14 @@ const body = [
     "Sayfadaki sürümün onaylı sürümle karşılaştırılması (R-25, R-28).",
     "Sistem erişilemezse elle hesap yolu (R-30).",
   ]),
-  h2("6.5 Gözden geçirme"),
+  h2("6.5 Risk azaltma eylemlerinin durumu"),
+  p(`Aşağıdaki tablo, eylemi bir ön değerlendirme eksiğinin giderilmesine bağlı olan riskleri ve o eksiğin ${gaps.AS_OF} itibarıyla durumunu verir (kaynak: PTC-VAL-ALC-00 §15). §5'teki başlangıç puanları v1.1.0'a aittir ve değiştirilmemiştir; beklenen artık puanlar, eylemler OQ'da doğrulandıktan sonra Validasyon Özet Raporu'nda kesinleştirilir.`),
+  ...table([{ w: 900, h: "Risk" }, { w: 1000, h: "Eksik" }, { w: 7738, h: "Eylemin durumu" }], [
+    ...gapRows,
+    [guideRisk, "—", "**Açık.** Kısa rehberin \"Sınırlar\" bölümüne donma bölgesinin eklenmesi (FS-ALC-65) yapılmadı. Sıcaklık aralığı kısa rehberin \"Yöntem\" bölümünde yazılıdır; donma bölgesi yöntem sayfasında anlatılır ve araç bu bölgede uyarı verir (FS-ALC-64)."],
+  ]),
+  p("Eski sonucun ekranda kalması (R-13, R-31) için uygulanan çözüm, sonucun \"güncel değil\" diye işaretlenmesi değil, silinmesidir: girdi ya da seçim değiştiğinde ve sekme değiştirildiğinde sonuç, uyarılar ve yazdırılabilir kayıt kaldırılır."),
+  h2("6.6 Gözden geçirme"),
   p("Bu değerlendirme; sürüm dondurulduğunda, eksikler giderildiğinde, kapsamdaki bileşenlerde değişiklik yapıldığında, sapma ya da kullanıcı bildirimi yeni bir hata türü ortaya koyduğunda ve periyodik gözden geçirmede (yılda bir) yeniden ele alınır."),
 ];
 

@@ -74,11 +74,11 @@ Kullanıcıya görünen her değişiklik `CHANGELOG.md`'nin `[Unreleased]` böl�
 Added / Changed / Fixed / Removed). Sürümde bu bölüm `## [X.Y.Z] - tarih` + Zenodo sürüm DOI'si olur, alttaki karşılaştırma
 bağlantıları güncellenir.
 
-## Durum, kararlar ve yol haritası (2026-12-03)
+## Durum, kararlar ve yol haritası (2026-12-24)
 
 **Durum**
 - Sürüm 1.3.0 (2026-12-03; sürüm DOI 10.5281/zenodo.24784881, concept DOI 10.5281/zenodo.22894811), site canlı;
-  `[Unreleased]` boş. İş takibi GitHub Issues'ta, değişiklikler `dev`'e PR ile (ilk PR'lar #18, #19); `dev`'e giden
+  `[Unreleased]`'da yalnız validasyon belgesi güncellemesi var. İş takibi GitHub Issues'ta, değişiklikler `dev`'e PR ile (ilk PR'lar #18, #19); `dev`'e giden
   PR'da `Closes #N` issue'yu kendiliğinden kapatmaz, elle kapatılır.
 - **JOSS reddedildi** (openjournals/joss-reviews#11434, 2026-11-10, track AEiC): depo 6 aydan kısa süredir açık
   (ilk commit 2026-09-19) ve ortak geliştirme pratiği kanıtı yok. Bot kontrolleri (bölümler, MIT lisansı, DOI'ler) geçti;
@@ -87,6 +87,9 @@ bağlantıları güncellenir.
   üretici `tools/validation-docs/`. KI-01…03 kodda kapandı (12954ec). E-1, E-2, E-7 ve E-9 kodu 1.3.0'da yayımlandı
   (#22, #24, #25): sürüm/commit satırı (`BuildInfo`), yazdırılabilir hesap kaydı, belirsiz binlik/ondalık girdi uyarısı
   (`NumericCellParser.IsAmbiguousGrouping`), donma bölgesi uyarısı (`OimlLiquidRange`; sınırlar basılı OIML Tablo I/II'den).
+  Belgeler 2026-12-24'te 1.3.0'a göre güncellendi: eksik durumu tek yerde (`tools/validation-docs/gaps.js`), FS/DS
+  gerçekleşen davranışı anlatır, kod incelemesinde ek inceleme (§8, Ek B), OQ adımları (IQ-03, OQ-15, -18, -22, -23)
+  canlı 1.3.0 ile deneme yürütmesinde birebir tuttu.
 - Çalışma dosyaları `.ptcalc` uzantılı; kurulu web uygulaması çift tıklanan dosyayı `/open-file` üzerinden açar (#23).
 - OIML R 22 PDF'i yerelde `docs/r022-e75.pdf` (`.gitignore`'da; OIML yayını olduğu için depoya eklenmez).
 
@@ -100,8 +103,10 @@ bağlantıları güncellenir.
 **Açık işler**
 - Validasyon, kod: E-4 (#4; Ph. Eur. 5.5 alkolimetri tablosu gerekiyor) ve E-5 (#5; 10 vakayı yazardan başka biri,
   başka bir araçla hesaplamalı). E-3 (#3) belge işi.
-- Validasyon, belge: E-1, E-2, E-7, E-9 için OQ test adımları ve PTC-VAL-ALC-00'daki eksik listesinin güncellenmesi
-  (#1, #2, #6, #7 bu yüzden açık); belgeler 08–12 (#8); IQ/OQ yürütme ve laboratuvarda PQ (#9, yoğunluk ölçer).
+- Validasyon, küçük kod işi: FS-ALC-65 (kısa rehberin "Sınırlar" bölümüne donma bölgesi; iki dilde) yapılmadı;
+  yapılmadan OQ-21 adım 1 kalır.
+- Validasyon, belge: belgeler 08–12 (#8); IQ/OQ yürütme ve laboratuvarda PQ (#9, yoğunluk ölçer); bağımsız kontrolör
+  kod incelemesinde Ek A (katsayılar) ve Ek B'yi (sıvı bölgesi sınırları) basılı OIML tablolarıyla karşılaştırmalı.
 - Denenmedi: yazdırma penceresinde gerçek çıktı/PDF (alt bilgi, sayfa numarası) ve kurulu uygulamayla işletim
   sisteminde `.ptcalc` çift tıklaması.
 - Good first issue'lar: #13 (çeviri anahtarı testi), #14 (kullanılmayan resx girdileri), #15 ve #16 (birim testleri).

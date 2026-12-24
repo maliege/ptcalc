@@ -9,6 +9,16 @@ Work in progress lives on the `dev` branch; `main` is what runs on https://ptcal
 
 ## [Unreleased]
 
+### Changed
+
+- Validation documentation for the alcohol dilution tool (`docs/validation/alcohol-dilution/`, PTC-VAL-ALC-00…07)
+  brought up to date with 1.3.0. The gap list in the plan now carries a status column (E-1, E-2, E-6, E-7, E-8 and
+  E-9 resolved; E-3, E-4 and E-5 open), read from one place (`tools/validation-docs/gaps.js`). The functional and
+  design specifications describe the version line, the printable record, the ambiguous-entry warning and the
+  freezing-region warning as implemented; the code review report has a supplementary review of the changes since
+  the first review and a checklist for comparing the liquid-region limits with the printed OIML tables; the OQ
+  test steps for these functions (IQ-03, OQ-15, OQ-18, OQ-22, OQ-23) are written out with expected texts and values.
+
 ## [1.3.0] - 2026-12-03
 
 Zenodo: [10.5281/zenodo.24784881](https://doi.org/10.5281/zenodo.24784881)

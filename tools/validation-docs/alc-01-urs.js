@@ -1,4 +1,5 @@
 const { p, h1, h2, bullets, table, kv } = require("./lib");
+const gaps = require("./gaps");
 
 const meta = {
   docNo: "PTC-VAL-ALC-01",
@@ -17,17 +18,22 @@ const COLS = [
   { w: 700, h: "GxP" }, { w: 800, h: "Doğr." }, { w: 800, h: "Not" },
 ];
 const ALL = [];
-const reqs = rows => { ALL.push(...rows); return table(COLS, rows); };
+// Not sütunundaki E-n, giderilmişse "✓" ile basılır (durum gaps.js'ten); ALL ham kimliği tutar.
+const reqs = rows => {
+  ALL.push(...rows);
+  return table(COLS, rows.map(r => r[5] ? [...r.slice(0, 5), gaps.isClosed(r[5]) ? `${r[5]} ✓` : r[5]] : r));
+};
 const GROUPS = [["REC", "Seyreltme tarifi"], ["DEN", "Dereceden yoğunluk"], ["STR", "Yoğunluktan derece"],
   ["ACC", "Hesap doğruluğu"], ["INP", "Girdi ve sınır denetimi"], ["OUT", "Çıktı ve izlenebilirlik"], ["LNG", "Dil"],
   ["DOC", "Belgeler"], ["SEC", "Erişim ve güvenlik"], ["CHG", "Sürüm ve değişiklik"]];
 // Özet tablo, yukarıdaki gereksinim satırlarından sayılır (elle sayım yok).
 function summary() {
-  const count = rs => [rs.length, rs.filter(r => r[2] === "Z").length, rs.filter(r => r[3] === "E").length, rs.filter(r => r[5]).length];
+  const count = rs => [rs.length, rs.filter(r => r[2] === "Z").length, rs.filter(r => r[3] === "E").length, rs.filter(r => r[5]).length,
+    rs.filter(r => r[5] && !gaps.isClosed(r[5])).length];
   const rows = GROUPS.map(([g, name]) => [`${g} ${name}`, ...count(ALL.filter(r => r[0].startsWith(`URS-ALC-${g}-`))).map(String)]);
   rows.push(["**Toplam**", ...count(ALL).map(n => `**${n}**`)]);
   if (rows.slice(0, -1).reduce((a, r) => a + +r[1], 0) !== ALL.length) throw new Error("Grupsuz gereksinim var");
-  return table([{ w: 3638, h: "Grup" }, { w: 1500, h: "Toplam" }, { w: 1500, h: "Zorunlu" }, { w: 1500, h: "GxP = E" }, { w: 1500, h: "Eksiğe bağlı" }], rows);
+  return table([{ w: 3238, h: "Grup" }, { w: 1200, h: "Toplam" }, { w: 1200, h: "Zorunlu" }, { w: 1200, h: "GxP = E" }, { w: 1400, h: "Eksiğe bağlı" }, { w: 1400, h: "Açık eksiğe bağlı" }], rows);
 }
 
 const body = [
@@ -55,7 +61,7 @@ const body = [
     ["Öncelik (Önc.)", "Z: Zorunlu — karşılanmadan sistem kullanıma alınamaz. İs: İstenen — karşılanmaması gerekçelendirilerek kabul edilebilir."],
     ["GxP", "E: ürün kalitesini ya da veri bütünlüğünü doğrudan etkiler. H: etkilemez."],
     ["Doğrulama (Doğr.)", "T: test (otomatik ya da elle). K: kod ya da belge incelemesi. G: gösterim (ekranda görülerek doğrulama)."],
-    ["Not", "E-n: PTC-VAL-ALC-00 §15'teki ön değerlendirme eksiği; mevcut sürümde karşılanmıyor."],
+    ["Not", `E-n: gereksinim, PTC-VAL-ALC-00 §15'teki ön değerlendirme eksiğine bağlıdır (v1.1.0'da karşılanmıyordu). \"✓\": eksik ${gaps.AS_OF} itibarıyla giderilmiştir; doğrulaması protokoldeki test durumuyla yapılır. İşaretsiz E-n açıktır. Güncel durum: PTC-VAL-ALC-00 §15.`],
   ], 2000),
   p("\"Sistem …-meli\" ifadesi zorunluluk bildirir. Sayısal kabul ölçütleri gereksinimin içinde verilmiştir. Sayılarda ondalık ayırıcı olarak virgül kullanılmıştır."),
 
@@ -153,6 +159,7 @@ const body = [
 
   h1("9. Gereksinim Özeti"),
   ...summary(),
+  p(`\"Açık eksiğe bağlı\" sütunu ${gaps.AS_OF} itibarıyla giderilmemiş eksiklere (${gaps.openIds.join(", ")}) bağlı gereksinimleri sayar.`),
 ];
 
 // ids: diğer belgelerin izlenebilirlik denetimi için.

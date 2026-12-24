@@ -1,4 +1,5 @@
 const { p, h1, h2, bullets, table, kv } = require("./lib");
+const gaps = require("./gaps");
 
 const meta = {
   docNo: "PTC-VAL-ALC-00",
@@ -6,7 +7,7 @@ const meta = {
   status: "TASLAK — onaya sunulacak",
   title: "Validasyon Planı",
   system: "Alkol Seyreltme Aracı (ptcalc.tr/alcohol-dilution)",
-  version: "Validasyona konu sürüm OQ öncesinde dondurulur (bkz. §7.4). Plan hazırlanırken en son yayın: v1.1.0.",
+  version: `Validasyona konu sürüm OQ öncesinde dondurulur (bkz. §7.4). Plan güncellenirken en son yayın: ${gaps.AS_OF}.`,
   related: "PTC-VAL-ALC-01 Kullanıcı Gereksinimleri Spesifikasyonu (URS)",
   revisions: [["00", "", "İlk yayın.", "—"]],
 };
@@ -28,11 +29,14 @@ const body = [
   ...table([{ w: 3600, h: "Bileşen" }, { w: 6038, h: "Görev" }], [
     ["PTCalc.Core/Core/Alcoholometry/OimlAlcoholometry.cs", "OIML R 22 genel formülü ve katsayıları; v/v ↔ w/w dönüşümü; yoğunluktan derece (ikiye bölme yöntemi)."],
     ["PTCalc.Core/Core/Alcoholometry/AlcoholDilution.cs", "Kütle dengesine dayalı seyreltme hesabı ve girdi sınır denetimi."],
-    ["PTCalc.Core/Helpers/NumericCellParser.cs", "Kültürden bağımsız sayı okuma (nokta/virgül ondalık ayırıcı)."],
-    ["PTCalc/Pages/Apps/AlcoholDilution.razor", "Kullanıcı arayüzü: girdi alanları, hesap çağrısı, sonuç ve hata gösterimi."],
+    ["PTCalc.Core/Core/Alcoholometry/OimlLiquidRange.cs", "OIML R 22 Tablo I ve II'nin sıvı bölgesi sınırları (donma bölgesi uyarısı)."],
+    ["PTCalc.Core/Helpers/NumericCellParser.cs", "Kültürden bağımsız sayı okuma (nokta/virgül ondalık ayırıcı); belirsiz binlik/ondalık girdinin saptanması."],
+    ["PTCalc.Core/Helpers/BuildInfo.cs", "Çalışan derlemenin sürümü ve kaynak commit kimliği."],
+    ["PTCalc/Pages/Apps/AlcoholDilution.razor", "Kullanıcı arayüzü: girdi alanları, hesap çağrısı, sonuç, uyarı ve hata gösterimi; sürüm satırı; yazdırılabilir hesap kaydı."],
+    ["PTCalc/wwwroot/js/print-record.js", "Tarayıcının yazdırma penceresini açar ve kullanıcının saat dilimi farkını okur."],
     ["PTCalc/Resources/SharedResource.en.resx, PTCalc.Core/Resources/CoreText.en.tsv", "Arayüz ve hata iletilerinin İngilizce karşılıkları."],
     ["PTCalc/Components/Guides/AlcoholDilutionGuide*.razor, PTCalc/Pages/AboutApps/AlcoholDilutionAbout.razor", "Kullanım rehberi ve yöntem açıklaması (belge niteliğinde; içerik incelemesi yapılır)."],
-    ["PTCalc.Core.Tests/AlcoholometryTests.cs, NumericCellParserTests.cs, oiml_r22_reference.json, tools/make_oiml_reference.py","Otomatik testler ve OIML basılı tablolarından üretilmiş referans veri."],
+    ["PTCalc.Core.Tests/AlcoholometryTests.cs, OimlLiquidRangeTests.cs, NumericCellParserTests.cs, BuildInfoTests.cs, oiml_r22_reference.json, tools/make_oiml_reference.py", "Otomatik testler ve OIML basılı tablolarından üretilmiş referans veri."],
   ]),
   h2("2.3 Kapsam dışı"),
   ...bullets([
@@ -243,8 +247,9 @@ const body = [
   p("Validasyon Özet Raporu tüm faaliyetlerin sonuçlarını, sapmaları ve izlenebilirlik matrisini özetler ve sistemin onaylı sürüm için kullanıma uygun olup olmadığını beyan eder. Rapor QA tarafından onaylanmadan sistem GMP kapsamındaki faaliyetlerde kullanılmaz. Kullanım SOP'si ve kullanıcı eğitimi kullanıma alma koşuludur."),
 
   h1("15. Ön Değerlendirmede Saptanan Eksikler"),
-  p("Plan hazırlanırken sistemin mevcut durumu incelenmiş ve aşağıdaki eksikler saptanmıştır. Her biri bir URS maddesine bağlanmıştır; OQ öncesinde giderilmesi ya da gerekçeli kabul edilmesi gerekir."),
-  ...table([{ w: 700, h: "No" }, { w: 5838, h: "Eksik" }, { w: 1600, h: "URS" }, { w: 1500, h: "Öneri" }], [
+  p("Plan hazırlanırken (v1.1.0) sistemin o günkü durumu incelenmiş ve aşağıdaki eksikler saptanmıştır. Her biri bir URS maddesine bağlanmıştır; OQ öncesinde giderilmesi ya da gerekçeli kabul edilmesi gerekir. \"Eksik\" sütunu saptandığı andaki durumu anlatır ve değiştirilmez."),
+  p(`\"Durum\" sütunu ${gaps.AS_OF} yayını itibarıyladır (${gaps.closedIds.length} eksik giderildi, ${gaps.openIds.length} eksik açık: ${gaps.openIds.join(", ")}). \"Kodda giderildi\", işlevin belirtilen yayında gerçekleştirildiğini ve geliştiricinin otomatik testlerinden geçtiğini bildirir; eksiğin kapanışı, belirtilen test durumunun onaylı sürümde yürütülmesiyle (PTC-VAL-ALC-07) ve Validasyon Özet Raporu'nda kesinleşir.`),
+  ...table([{ w: 600, h: "No" }, { w: 4038, h: "Eksik" }, { w: 1500, h: "URS" }, { w: 1100, h: "Öneri" }, { w: 2400, h: "Durum" }], [
     ["E-1", "Sayfada yazılım sürümü ve commit bilgisi gösterilmiyor; sonucun hangi sürümle üretildiği izlenemiyor.", "URS-ALC-OUT-04", "Gider"],
     ["E-2", "Girdileri, sonuçları, tarih–saati ve sürümü birlikte içeren yazdırılabilir/kaydedilebilir bir çıktı yok; kullanıcı sonuçları elle aktarmak zorunda (aktarma hatası riski, Annex 11 §6 ve §8).", "URS-ALC-OUT-03", "Gider"],
     ["E-3", "Canlı site `main` dalına her birleştirmede değişiyor; kullanıcının onaylı sürümden farklı bir sürümle çalıştığını fark etmesini sağlayan bir düzen yok.", "URS-ALC-CHG-02, URS-ALC-CHG-03", "Gider"],
@@ -254,7 +259,8 @@ const body = [
     ["E-7", "Tek ayırıcı ve ardından tam üç rakam içeren girdi ondalık olarak okunur: İngilizce yazımda bin anlamına gelebilecek \"1,000\" ya da \"1.000\" girdisi 1 olarak alınır. Okunan değer sonuçta yeniden gösterilse de kullanıcı uyarılmıyor.", "URS-ALC-INP-02", "Gider"],
     ["E-8", "Girdi değiştirildiğinde önceki sonuç ekranda kalıyor; sonuç silinmiyor ya da güncel olmadığı belirtilmiyor (risk değerlendirmesinde saptandı).", "URS-ALC-INP-08", "Gider"],
     ["E-9", "Donma bölgesindeki derece–sıcaklık bileşimleri için araçta uyarı yok; bilgi yalnız yöntem sayfasında (risk değerlendirmesinde saptandı).", "URS-ALC-INP-10", "Gider"],
-  ]),
+  ].map(row => [...row, gaps.status(row[0])])),
+  p("Bu listenin dışında, risk değerlendirmesindeki R-22 için öngörülen kısa rehber eklemesi (FS-ALC-65: \"Sınırlar\" bölümünde donma bölgesi) henüz yapılmamıştır; PTC-VAL-ALC-04 §9'da açık olarak izlenir."),
 
   h1("16. Faaliyet Sırası"),
   ...table([{ w: 900, h: "Faz" }, { w: 6338, h: "Faaliyet" }, { w: 2400, h: "Çıktı" }], [

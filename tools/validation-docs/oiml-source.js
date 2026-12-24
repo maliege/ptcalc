@@ -36,4 +36,26 @@ function lineOf(relPath, needle) {
   return `${relPath}:${i + 1}`;
 }
 
-module.exports = { SRC_REL, A, B, C, constants, lineOf };
+// --- Sıvı bölgesi sınırları (OIML Tablo I ve II'nin her sütununda basılı en düşük derece) ---
+const LIQ_REL = "PTCalc.Core/Core/Alcoholometry/OimlLiquidRange.cs";
+const liq = fs.readFileSync(path.join(ROOT, LIQ_REL), "utf8");
+
+function intArray(name) {
+  const m = liq.match(new RegExp(`static readonly int\\[\\] ${name} =\\s*\\{([\\s\\S]*?)\\n    \\};`));
+  if (!m) throw new Error(`${name} dizisi bulunamadı`);
+  return (m[1].replace(/\/\/.*$/gm, "").match(/\d+/g) ?? []).map(Number);
+}
+const firstM = liq.match(/const int FirstTemperature = (-?\d+);/);
+if (!firstM) throw new Error("FirstTemperature sabiti bulunamadı");
+const liquid = { first: Number(firstM[1]), mass: intArray("MinMass"), volume: intArray("MinVolume") };
+if (liquid.first !== -20 || liquid.mass.length !== 20 || liquid.volume.length !== 20)
+  throw new Error(`Sıvı bölgesi sınırları beklenenden farklı: ilk ${liquid.first}, ${liquid.mass.length}/${liquid.volume.length}`);
+
+// OimlLiquidRange.LowestTabulatedPercent ile aynı kural: 0 °C ve üzerinde 0; ara sıcaklıkta daha soğuk tam derece.
+function lowestTabulated(basis, t) {
+  if (t >= 0) return 0;
+  const column = Math.floor(t) - liquid.first;
+  return (basis === "volume" ? liquid.volume : liquid.mass)[column];
+}
+
+module.exports = { SRC_REL, A, B, C, constants, lineOf, LIQ_REL, liquid, lowestTabulated };

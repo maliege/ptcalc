@@ -1,5 +1,7 @@
 const { p, h1, h2, bullets, table, kv } = require("./lib");
 const urs = require("./alc-01-urs");
+const gaps = require("./gaps");
+const { liquid, lowestTabulated } = require("./oiml-source");
 
 const meta = {
   docNo: "PTC-VAL-ALC-04",
@@ -7,7 +9,7 @@ const meta = {
   status: "TASLAK — onaya sunulacak",
   title: "Fonksiyonel Spesifikasyon (FS)",
   system: "Alkol Seyreltme Aracı (ptcalc.tr/alcohol-dilution)",
-  version: "Mevcut davranış v1.1.0 kodundan; §9'daki planlanan işlevler dondurulacak sürümde.",
+  version: `${gaps.AS_OF} kodundaki davranış; §9'da açık olarak işaretlenen madde dışında tümü gerçekleştirilmiştir.`,
   related: "PTC-VAL-ALC-01 URS; PTC-VAL-ALC-03 Risk Değerlendirmesi; PTC-VAL-ALC-05 Tasarım Spesifikasyonu",
   revisions: [["00", "", "İlk yayın.", "—"]],
 };
@@ -16,12 +18,15 @@ const meta = {
 const FS = [];
 const spec = rows => { FS.push(...rows); return table([{ w: 1350, h: "ID" }, { w: 6088, h: "Davranış" }, { w: 2200, h: "URS" }], rows); };
 
+// Donma bölgesi sınırı örneği: "kütlece / hacimce" (kaynak koddan okunur).
+const ex = t => `${lowestTabulated("mass", t)} / ${lowestTabulated("volume", t)}`;
+
 const inputCols = [{ w: 2300, h: "Alan" }, { w: 1700, h: "Varsayılan" }, { w: 2700, h: "Geçerli değer" }, { w: 2938, h: "Not" }];
 
 const body = [
   h1("1. Amaç"),
   p("Bu belge, Alkol Seyreltme aracının kullanıcıya görünen davranışını tanımlar: ekranlar, girdi alanları, geçerlilik kuralları, hata iletileri, hesap sonuçları ve sonuçların gösterim biçimi. Her fonksiyonel madde URS maddelerine bağlanır; nasıl gerçekleştirildiği Tasarım Spesifikasyonunda (PTC-VAL-ALC-05) yer alır. OQ test betikleri bu belgedeki maddelere göre yazılır."),
-  p("§3–§8 mevcut davranışı (v1.1.0) tanımlar. §9, ön değerlendirme ve risk değerlendirmesinde saptanan eksikleri (E-1…E-9) gidermek için **planlanan** davranışı tanımlar; bu maddeler dondurulacak sürümde gerçekleştirilir ve o sürüm üzerinde test edilir."),
+  p(`Belge ${gaps.AS_OF} kodundaki davranışı tanımlar. §3–§8, ilk yayından (v1.1.0) beri bulunan davranıştır; §9, ön değerlendirme ve risk değerlendirmesinde saptanan eksikleri (E-1…E-9) gidermek için v1.2.0 ve v1.3.0'da eklenen işlevleri **gerçekleştirildikleri biçimde** tanımlar. Henüz gerçekleştirilmemiş tek madde (FS-ALC-65) §9'da açık olarak işaretlidir.`),
 
   h1("2. Tanımlar"),
   ...table([{ w: 2200, h: "Simge / terim" }, { w: 7438, h: "Anlamı" }], [
@@ -38,9 +43,9 @@ const body = [
   ...spec([
     ["FS-ALC-01", "Araç /alcohol-dilution adresindedir. Türkçe ptcalc.tr, İngilizce ptcalc.net alan adından sunulur; kullanıcı dil seçimini değiştirebilir.", "URS-ALC-LNG-01"],
     ["FS-ALC-02", "Sayfanın solunda üç sekmeli bir hesap kartı bulunur: \"Seyreltme tarifi\", \"Dereceden yoğunluk\", \"Yoğunluktan derece\". Varsayılan sekme Seyreltme tarifidir. Her sekmenin üstünde işlevi anlatan kısa bir açıklama vardır.", "URS-ALC-REC-01, URS-ALC-DEN-01, URS-ALC-STR-01"],
-    ["FS-ALC-03", "Hesap, \"Hesapla\" düğmesiyle başlatılır. Sonuç, hesap kartının altında ayrı bir kartta yalnız etkin sekme için gösterilir. Hata iletisi hesap kartının içinde, düğmenin altında sarı uyarı kutusunda gösterilir.", "URS-ALC-INP-03"],
+    ["FS-ALC-03", "Hesap, \"Hesapla\" düğmesiyle başlatılır. Sonuç, hesap kartının altında ayrı bir kartta yalnız etkin sekme için gösterilir. Hata iletisi hesap kartının içinde, düğmenin altında sarı uyarı kutusunda gösterilir; hesabı engellemeyen uyarılar (FS-ALC-62, FS-ALC-64) aynı yerde, uyarı simgesiyle, sonuçla birlikte gösterilir.", "URS-ALC-INP-03"],
     ["FS-ALC-04", "Sayfanın sağında kısa kullanım rehberi (işlev, hacim büzülmesinin nedeni, yöntem, sınırlar) bulunur. Ayrıntılı yöntem açıklaması ve kaynaklar /about-alcohol-dilution sayfasındadır.", "URS-ALC-DOC-01, URS-ALC-DOC-02, URS-ALC-DOC-03"],
-    ["FS-ALC-05", "Sekme değiştirildiğinde hata iletisi silinir; her sekmenin son sonucu korunur ve yalnız kendi sekmesinde gösterilir.", "URS-ALC-INP-09"],
+    ["FS-ALC-05", "Sekme değiştirildiğinde hata iletisi, uyarılar, üç sekmenin sonuçları ve yazdırılabilir kayıt silinir; girdi alanlarındaki değerler korunur. Sekmeye dönüldüğünde sonuç için yeniden Hesapla'ya basılır. Sonuç yalnız üretildiği sekmede gösterilir ve hangi derece türü ve birimle üretildiğini kendisi belirtir (FS-ALC-13).", "URS-ALC-INP-09, URS-ALC-INP-08"],
   ]),
 
   h1("4. Seyreltme Tarifi"),
@@ -122,19 +127,36 @@ const body = [
     "Otomatik OQ testleri (URS-ALC-ACC-02…06) yuvarlanmamış değerlerle yapılır; kabul ölçütleri o testlerde tanımlıdır.",
     "Arayüz testlerinde ekranda okunan değer, referans değerin aynı basamağa yuvarlanmışıyla karşılaştırılır; yuvarlama sınırındaki değerler için son basamakta ±1 (2 ondalıkta 0,01) fark kabul edilir.",
     "2 ondalıklı mL ve g gösterimi, laboratuvar ölçüm araçlarının çözünürlüğünden (ör. 100 mL'lik A sınıfı mezür, 0,01 g okunabilirlikli terazi) daha incedir; gösterim duyarlığı hazırlığın doğruluğunu sınırlamaz.",
-    "Başlıkta yeniden gösterilen girdi, 2 ondalıktan fazla basamakla girilmişse yuvarlanmış görünür; girilen metnin tamamı planlanan çıktıda yer alır (FS-ALC-61).",
+    "Başlıkta yeniden gösterilen girdi, 2 ondalıktan fazla basamakla girilmişse yuvarlanmış görünür; girilen metnin tamamı ve okunan değer (en çok 6 ondalık) yazdırılabilir kayıtta yer alır (FS-ALC-61).",
   ]),
 
-  h1("9. Planlanan İşlevler (Eksiklerin Giderilmesi)"),
-  p("Aşağıdaki maddeler mevcut sürümde yoktur. Dondurulacak sürümde gerçekleştirilir; gerçekleştirme ayrıntısı DS'de, doğrulama OQ'dadır."),
-  ...spec([
-    ["FS-ALC-60", "**Sürüm gösterimi (E-1).** Sayfanın altında \"PTCalc vX.Y.Z · commit <ilk 7 karakter>\" yazılır. Değer derleme sırasında gömülür; elle yazılmaz.", "URS-ALC-OUT-04, URS-ALC-CHG-01"],
-    ["FS-ALC-61", "**Yazdırılabilir çıktı (E-2).** Her sonuç kartında \"Yazdır / PDF\" düğmesi bulunur. Tarayıcının yazdırma görünümü yalnız şu bölümleri içerir: başlık ve işlev adı; girilen metin ve okunan değerle birlikte tüm girdiler; tüm sonuçlar; yöntem referansı (OIML R 22); hesap tarihi ve saati (ISO 8601, saat dilimiyle); sürüm ve commit; sayfa adresi; \"Hesaplayan: ad soyad / imza / tarih\" ve \"Kontrol eden: ad soyad / imza / tarih\" alanları; sayfa numarası. PDF, tarayıcının \"PDF olarak kaydet\" seçeneğiyle alınır; sunucuda kayıt oluşmaz.", "URS-ALC-OUT-03, URS-ALC-OUT-05"],
-    ["FS-ALC-62", "**Belirsiz sayı uyarısı (E-7).** Girdi metni işaretli ya da işaretsiz 1–3 rakam, tek bir nokta ya da virgül ve tam 3 rakamdan oluşuyorsa (ör. \"1,000\", \"2.500\") hesap yapılır ve sonuçta şu uyarı gösterilir: \"\\\"{metin}\\\" {değer} olarak okundu. Binlik ayırıcı kastettiyseniz ayırıcı olmadan yazın.\"", "URS-ALC-INP-02"],
-    ["FS-ALC-63", "**Eski sonucun kaldırılması (E-8).** Bir sekmedeki herhangi bir girdi alanına yazıldığında (her tuşta) ya da seçim değiştiğinde o sekmenin sonucu ekrandan kaldırılır; yeni sonuç için yeniden Hesapla'ya basılır.", "URS-ALC-INP-08"],
-    ["FS-ALC-64", "**Donma bölgesi uyarısı (E-9).** Sıcaklık 0 °C'nin altındayken kütlece derece, OIML R 22 Tablo I'in o sıcaklık için basılı en düşük derecesinin altındaysa sonuç gösterilir ve şu uyarı eklenir: \"Bu derece ve sıcaklıkta karışım donmuş olabilir; sonuç sıvı bir karışıma karşılık gelmeyebilir (OIML R 22 Tablo I sınırı).\" Ara sıcaklıklarda sınır komşu tablo sütunları arasında doğrusal interpolasyonla bulunur.", "URS-ALC-INP-10"],
-    ["FS-ALC-65", "**Kısa rehberin tamamlanması.** Kısa rehberin \"Sınırlar\" bölümüne geçerli sıcaklık aralığı (−20…40 °C) ve donma bölgesi eklenir.", "URS-ALC-DOC-03"],
-  ]),
+  h1("9. Eksikleri Gideren İşlevler"),
+  p(`Aşağıdaki maddeler ilk yayında (v1.1.0) yoktu; eksikleri gidermek için eklenmiştir. \"Durum\" sütunu ${gaps.AS_OF} itibarıyladır. Tasarım ayrıntısı DS §9'da, doğrulama PTC-VAL-ALC-07'dedir.`),
+  ...(() => {
+    const rows = [
+      ["FS-ALC-60", "**Sürüm gösterimi (E-1).** Hesap kartının alt bilgisinde, her üç sekmede, \"PTCalc X.Y.Z · commit <ilk 7 karakter>\" yazılır (ör. \"PTCalc 1.3.0 · commit c76b1ec\"); iki dilde aynıdır. Sürüm ve commit derleme sırasında derlemeye gömülür; elle yazılmaz. Derleme bir Git deposu dışında yapılmışsa \"PTCalc X.Y.Z · commit bilinmiyor\" (EN: \"commit unknown\") yazılır. Aynı satır yazdırılabilir kayıtta ve kaydın sayfa alt bilgisinde yer alır.", "URS-ALC-OUT-04, URS-ALC-CHG-01", "E-1"],
+      ["FS-ALC-61", ["**Yazdırılabilir hesap kaydı (E-2).** Her sonuç kartının başlığında \"Yazdır\" (EN: \"Print\") düğmesi bulunur; düğme tarayıcının yazdırma penceresini açar. Yazdırma görünümünde ekran düzeni yerine yalnız hesap kaydı basılır (A4). Kayıt şunları içerir:",
+        "(a) başlık: \"PTCalc · Alkol seyreltme hesap kaydı\"; (b) hesabın adı (Seyreltme tarifi / Dereceden yoğunluk / Yoğunluktan derece); (c) hesap tarihi ve saati, kullanıcının yerel saatiyle \"YYYY-AA-GG SS:DD:SS (UTC±SS:DD)\" biçiminde (tarayıcının saat dilimi okunamazsa \"… UTC\"); (d) yazılım: FS-ALC-60 satırı; (e) yöntem: \"OIML R 22 (1975), International Alcoholometric Tables; su–etanol yoğunluk denklemi, −20 ile 40 °C\"; (f) girdiler tablosu: her alan için girilen metin ve okunan değer, seçim kutuları dahil; (g) sonuçlar tablosu: ekrandaki sonuç satırlarıyla aynı değerler (tarifte ayrıca stok alkol ve saf su miktarları mL ve g olarak); (h) varsa uyarılar (FS-ALC-62, FS-ALC-64); (i) \"Hesaplayan\" ve \"Kontrol eden\" için ad soyad, imza ve tarih alanları; (j) sayfa alt bilgisinde solda FS-ALC-60 satırı, sağda \"Sayfa n / N\".",
+        "Kayıt, Hesapla'ya basıldığı anda o hesabın girdi ve sonuçlarından kurulur; girdi ya da sekme değiştiğinde sonuçla birlikte silinir (FS-ALC-63), bu nedenle basılan kayıt her zaman ekrandaki sonuca aittir. PDF, yazdırma penceresindeki \"PDF olarak kaydet\" seçeneğiyle alınır; sunucuda kayıt oluşmaz. Sayfa numarası ve alt bilgi tarayıcının sayfa kenar kutusu desteğine bağlıdır (Chrome ve Edge 131 ve sonrası); desteklemeyen tarayıcıda sürüm satırı yine kaydın gövdesindedir. Sayfa adresi kayda yazılmaz; tarayıcının kendi üst/alt bilgi seçeneğiyle basılabilir."],
+        "URS-ALC-OUT-03, URS-ALC-OUT-05", "E-2"],
+      ["FS-ALC-62", ["**Belirsiz sayı uyarısı (E-7).** Girdi metni (baş ve sondaki boşluklar atıldıktan sonra) isteğe bağlı işaret, sıfırla başlamayan 1–3 rakam, tek bir nokta ya da virgül ve tam 3 rakamdan oluşuyorsa (ör. \"1,000\", \"2.500\"; \"0,125\" ve \"1,00\" değil) FS-ALC-40'a göre ondalık okunur, hesap yapılır ve sonuçla birlikte şu uyarı gösterilir:",
+        "TR: \"{alan}\" alanındaki \"{metin}\" girdisi {değer} olarak okundu: tek ayırıcı ondalık ayırıcı kabul edilir. Binler basamağını kastettiyseniz sayıyı ayırıcısız yazın.",
+        "EN: The entry \"{text}\" in the \"{field}\" field was read as {value}: a single separator is taken as the decimal separator. If you meant thousands, write the number without a separator.",
+        "Birden fazla alan belirsizse her biri için ayrı uyarı verilir. Okunan değer en çok 6 ondalıkla yazılır."],
+        "URS-ALC-INP-02", "E-7"],
+      ["FS-ALC-63", "**Eski sonucun kaldırılması (E-8).** Bir sekmedeki herhangi bir girdi alanına yazıldığında (her tuşta) ya da seçim değiştiğinde o sekmenin sonucu, uyarıları ve yazdırılabilir kaydı ekrandan kaldırılır; yeni sonuç için yeniden Hesapla'ya basılır. Sekme değiştirildiğinde de aynısı yapılır (FS-ALC-05).", "URS-ALC-INP-08", "E-8"],
+      ["FS-ALC-64", ["**Donma bölgesi uyarısı (E-9).** Sıcaklık 0 °C'nin altındayken derece, OIML R 22 tablolarının o sıcaklık sütununda değer verilen en düşük dereceden küçükse sonuç yine gösterilir ve şu uyarı eklenir:",
+        "TR: {derece} alkol {t} °C'de OIML R 22 tablolarının sıvı bölgesinin dışındadır: tablolar bu sıcaklıkta {sınır} ve üzeri için değer verir. Karışım donmuş olabilir; sonuç sıvı bir karışıma karşılık gelmeyebilir.",
+        "EN: {strength} alcohol at {t} °C is outside the liquid region of the OIML R 22 tables: at this temperature the tables give values for {limit} and above. The mixture may be frozen; the result may not correspond to a liquid mixture.",
+        `Sınır, kütlece derecede Tablo I'in, hacimce derecede Tablo II'nin −20…−1 °C tam derece sütunlarında basılı en düşük derecedir (ör. %w/w / %v/v: −20 °C'de ${ex(-20)}; −15 °C'de ${ex(-15)}; −10 °C'de ${ex(-10)}; −1 °C'de ${ex(-1)}; tam liste DS Ek B). Tam derece olmayan sıcaklıkta daha soğuk tam derecenin sınırı kullanılır (−15,5 °C için −16 °C sütunu); interpolasyon yapılmaz. Sınıra eşit derece bölgenin içindedir (uyarı yok). 0 °C ve üzerinde uyarı verilmez.`,
+        "Denetlenen derece: tarifte hedef derece (seçili türde, hazırlama sıcaklığında); dereceden yoğunlukta girilen derece (girildiği türde); yoğunluktan derecede hesaplanan kütlece derece. Stok alkolün derecesi denetlenmez."],
+        "URS-ALC-INP-10", "E-9"],
+    ].map(([id, text, u, e]) => ({ row: [id, text, u], state: gaps.status(e) }));
+    rows.push({ row: ["FS-ALC-65", "**Kısa rehberin tamamlanması.** Kısa rehberin \"Sınırlar\" bölümüne geçerli sıcaklık aralığı (−20…40 °C) ve donma bölgesi eklenir.", "URS-ALC-DOC-03"],
+      state: "**Açık.** Sıcaklık aralığı kısa rehberin \"Yöntem\" bölümünde yazılıdır; donma bölgesi yalnız yöntem sayfasındadır. \"Sınırlar\" bölümü güncellenmedi. Doğrulama: OQ-21." });
+    FS.push(...rows.map(r => r.row));
+    return table([{ w: 1250, h: "ID" }, { w: 4788, h: "Davranış" }, { w: 1600, h: "URS" }, { w: 2000, h: "Durum" }], rows.map(r => [...r.row, r.state]));
+  })(),
 
   h1("10. Fonksiyonel Olmayan ve Süreç Gereksinimleri"),
   p("Aşağıdaki URS maddeleri ekran davranışı değil, hesap doğruluğu, altyapı ya da süreç gereksinimidir. FS'de yalnız karşılandıkları yer gösterilir."),

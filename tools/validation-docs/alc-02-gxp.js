@@ -1,5 +1,7 @@
 const { p, h1, h2, bullets, table, kv } = require("./lib");
 
+const gaps = require("./gaps");
+
 const meta = {
   docNo: "PTC-VAL-ALC-02",
   rev: "00",
@@ -48,7 +50,7 @@ const body = [
   h2("4.2 Madde madde değerlendirme"),
   ...table([{ w: 1500, h: "Hüküm" }, { w: 2600, h: "Konu" }, AP, { w: 4538, h: "Değerlendirme ve karşılık" }], [
     ["§11.10(a)", "Sistem validasyonu", "U", "Kayıt tutmasa da GMP hesabında kullanıldığı için validasyon yapılır: bu dosya (PTC-VAL-ALC-00…12)."],
-    ["§11.10(b)", "Kayıtların doğru ve eksiksiz kopyası", "K", "Sistem kayıt saklamaz. İnsan tarafından okunabilir, eksiksiz çıktı (girdiler, sonuçlar, tarih, sürüm) URS-ALC-OUT-03 ile istenmiştir (eksik E-2)."],
+    ["§11.10(b)", "Kayıtların doğru ve eksiksiz kopyası", "K", "Sistem kayıt saklamaz. İnsan tarafından okunabilir, eksiksiz çıktı (girdiler, sonuçlar, tarih, sürüm) URS-ALC-OUT-03 ile istenmiştir (" + gaps.ref("E-2") + ")."],
     ["§11.10(c)", "Kayıtların korunması ve geri çağrılması", "D", "Sistemde saklanan kayıt yok."],
     ["§11.10(d)", "Sisteme erişimin yetkili kişilerle sınırlanması", "D", "Kayıt tutmayan, herkese açık hesap aracı; erişim sınırlaması kaydın korunmasına hizmet etmez. Kodun ve yayının değiştirilmesi depo yetkisiyle sınırlıdır (bkz. Annex 11 §12)."],
     ["§11.10(e)", "Denetim izi", "D", "Oluşturulan ya da değiştirilen elektronik kayıt yok. Kodun değişiklik geçmişi Git ile izlenir."],
@@ -84,10 +86,10 @@ const body = [
     ["6", "Elle girilen kritik verilerin doğruluk kontrolü", "U", "Stok derecesi, hedef derece, miktar, sıcaklık ve yoğunluk elle girilen kritik verilerdir. Karşılık: sınır denetimi (URS-ALC-INP-03…07), okunan girdinin sonuçla birlikte yeniden gösterilmesi ve belirsiz girdide uyarı (URS-ALC-INP-02), çıktıda girdilerin yer alması (URS-ALC-OUT-03), kullanıcı kuruluşta ikinci kişi kontrolü (kullanım SOP'si)."],
     ["7.1", "Verilerin fiziksel ve elektronik korunması", "D", "Sistem veri saklamaz."],
     ["7.2", "Düzenli yedekleme", "K", "Kullanıcı verisi yok. Kaynak kodun ve yayınların yedeği: GitHub deposu ve Zenodo arşivi."],
-    ["8.1", "Elektronik olarak saklanan verinin açık basılı kopyası", "U", "URS-ALC-OUT-03 (eksik E-2)."],
+    ["8.1", "Elektronik olarak saklanan verinin açık basılı kopyası", "U", `URS-ALC-OUT-03 (${gaps.ref("E-2")}).`],
     ["8.2", "Seri serbest bırakmayı destekleyen kayıtlarda değişikliğin çıktıda görülmesi", "D", "Seri serbest bırakma kaydı yok; sistem veri değiştirmez."],
     ["9", "Denetim izi", "D", "GMP verisi oluşturulmaz ya da değiştirilmez. Yazılım değişikliklerinin izi Git geçmişinde ve CHANGELOG'dadır."],
-    ["10", "Değişiklik ve yapılandırma yönetimi", "U", "PTC-VAL-ALC-00 §7.4, §13.1; URS-ALC-CHG-01…04 (eksik E-3)."],
+    ["10", "Değişiklik ve yapılandırma yönetimi", "U", "PTC-VAL-ALC-00 §7.4, §13.1; URS-ALC-CHG-01…04 (" + gaps.ref("E-3") + ")."],
     ["11", "Periyodik değerlendirme", "U", "PTC-VAL-ALC-00 §13.2; yılda bir."],
     ["12.1", "Yetkisiz erişime karşı fiziksel ve mantıksal denetimler", "K", "Kullanıcı tarafında erişim denetimi gerekmez (kayıt yok). Yazılımın bütünlüğü için: depoya yazma ve canlı yayın yetkisi depo sahibiyle sınırlıdır; yayın sırları depoda tutulmaz. Öneri Ö-2: main dalı için dal koruma kuralı."],
     ["12.2–12.4", "Güvenlik önlemlerinin kritikliğe uygunluğu; yetki değişikliklerinin kaydı; veri değişikliğinin kimliğe bağlanması", "D", "Kullanıcı hesabı ve veri değişikliği yok."],
@@ -125,8 +127,8 @@ const body = [
 
   h1("8. Bulgular ve Öneriler"),
   ...table([{ w: 900, h: "No" }, { w: 6238, h: "Bulgu / öneri" }, { w: 2500, h: "Bağlantı" }], [
-    ["E-2", "Yazdırılabilir çıktı yok; Annex 11 §6 ve §8.1 ile Part 11 §11.10(b) karşılıkları buna dayanıyor.", "URS-ALC-OUT-03"],
-    ["E-3", "Canlı sürüm değişikliklerinin kullanıcı tarafından izlenmesi (Annex 11 §10).", "URS-ALC-CHG-02, CHG-03"],
+    ["E-2", ["Değerlendirme sırasında yazdırılabilir çıktı yoktu; Annex 11 §6 ve §8.1 ile Part 11 §11.10(b) karşılıkları buna dayanıyor.", gaps.status("E-2")], "URS-ALC-OUT-03"],
+    ["E-3", ["Canlı sürüm değişikliklerinin kullanıcı tarafından izlenmesi (Annex 11 §10).", gaps.status("E-3")], "URS-ALC-CHG-02, CHG-03"],
     ["Ö-1", "Tedarikçinin geliştirme sürecini, test ve sürüm uygulamalarını özetleyen bir \"tedarikçi beyanı\" hazırlanması; kullanıcı kuruluşların tedarikçi değerlendirmesini kolaylaştırır.", "PTC-VAL-ALC-12 ile birlikte"],
     ["Ö-2", "main dalı için GitHub dal koruma kuralı (doğrudan push yerine birleştirme, testlerin geçmesi zorunlu) tanımlanması.", "Annex 11 §12.1; URS-ALC-CHG-04"],
     ["Ö-3", "Onaylı sürümün kullanıcı kuruluşun kendi ortamında çalıştırılabilmesi için kurulum talimatının yazılması (yerel IQ yolu).", "Annex 11 §3.1; PTC-VAL-ALC-00 §11.1"],

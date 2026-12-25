@@ -103,8 +103,9 @@ bağlantıları güncellenir.
 **Açık işler**
 - Validasyon, kod: E-4 (#4; Ph. Eur. 5.5 alkolimetri tablosu gerekiyor) ve E-5 (#5; 10 vakayı yazardan başka biri,
   başka bir araçla hesaplamalı). E-3 (#3) belge işi.
-- Validasyon, küçük kod işi: FS-ALC-65 (kısa rehberin "Sınırlar" bölümüne donma bölgesi; iki dilde) yapılmadı;
-  yapılmadan OQ-21 adım 1 kalır.
+- Validasyon: FS-ALC-65 (kısa rehberin "Sınırlar" bölümünde sıcaklık aralığı ve donma bölgesi; iki dilde) `dev`'de
+  yapıldı, yayımlanmadı. Belgeler 1.3.0'ı anlattığı için FS-ALC-65 orada hâlâ "Açık"; sonraki sürümde belgelerde
+  (FS §9, DS §9, FMEA §6.5, Plan §15 notu, kod incelemesi KI-11, OQ-21 adım 1) kapatılmalı.
 - Validasyon, belge: belgeler 08–12 (#8); IQ/OQ yürütme ve laboratuvarda PQ (#9, yoğunluk ölçer); bağımsız kontrolör
   kod incelemesinde Ek A (katsayılar) ve Ek B'yi (sıvı bölgesi sınırları) basılı OIML tablolarıyla karşılaştırmalı.
 - Denenmedi: yazdırma penceresinde gerçek çıktı/PDF (alt bilgi, sayfa numarası) ve kurulu uygulamayla işletim

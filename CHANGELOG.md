@@ -11,6 +11,8 @@ Work in progress lives on the `dev` branch; `main` is what runs on https://ptcal
 
 ### Changed
 
+- Alcohol dilution: the "Limitations" section of the short guide on the tool page now states the temperature range
+  (−20 to 40 °C) and that below 0 °C the OIML tables cover only mixtures that stay liquid.
 - Validation documentation for the alcohol dilution tool (`docs/validation/alcohol-dilution/`, PTC-VAL-ALC-00…07)
   brought up to date with 1.3.0. The gap list in the plan now carries a status column (E-1, E-2, E-6, E-7, E-8 and
   E-9 resolved; E-3, E-4 and E-5 open), read from one place (`tools/validation-docs/gaps.js`). The functional and
